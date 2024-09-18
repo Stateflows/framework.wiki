@@ -13,7 +13,7 @@ States can be nested via [Composite States](https://github.com/Stateflows/framew
 # Definition
 
 State Machine can be defined directly in `Program.cs` file:
-
+##### Lambda-based notation
 ```csharp
 using Stateflows;
 using Stateflows.StateMachines;
@@ -32,7 +32,7 @@ builder.Services
 ```
 
 Yet, it is recommended to define State Machine as separate class:
-
+##### Type-based notation
 ```csharp
 using Stateflows.StateMachines;
 
@@ -63,4 +63,4 @@ builder.Services
     );
 ```
 
-Class-based definition presented above is called **typed way** and requires class that implements interface [`IStateMachine`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IStateMachine.cs).
+Type-based definition presented above requires class that implements interface [`IStateMachine`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IStateMachine.cs).
