@@ -11,8 +11,14 @@ State Machine consists of:
 States can be nested via [Composite States](https://github.com/Stateflows/framework/wiki/composite-state), creating tree-like structure. Current state of State Machine is represented by **stack** of States that are currently active.
 
 # Definition
-
-State Machine can be defined directly in `Program.cs` file:
+UML notation of State Machine:
+```mermaid
+stateDiagram-v2
+direction LR
+[*] --> New
+New --> Confirmed : Confirm
+```
+Equivalent State Machine defined directly in `Program.cs` file:
 ##### Lambda-based notation
 ```csharp
 using Stateflows;
@@ -22,11 +28,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
     .AddStateflows(b => b
-        .AddStateMachine("document", b => b
-            .AddInitialState("new", b => b
-                .AddTransition<Confirm>("confirmed")
+        .AddStateMachine("Document", b => b
+            .AddInitialState("New", b => b
+                .AddTransition<Confirm>("Confirmed")
             )
-            .AddState("confirmed")
+            .AddState("Confirmed")
         )
     );
 ```
@@ -41,10 +47,10 @@ namespace Example
     public class Document : IStateMachine
     {
         public void Build(IStateMachineBuilder builder) => builder
-            .AddInitialState("new", b => b
-                .AddTransition<Confirm>("confirmed")
+            .AddInitialState("New", b => b
+                .AddTransition<Confirm>("Confirmed")
             )
-            .AddState("confirmed");
+            .AddState("Confirmed");
     }
 }
 ```
