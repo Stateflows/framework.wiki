@@ -38,6 +38,7 @@ builder.Services
 ```
 
 Yet, it is recommended to define State Machines as separate classes:
+
 ##### Type-based notation
 ```csharp
 using Stateflows.StateMachines;
@@ -70,6 +71,19 @@ builder.Services
 ```
 
 Type-based definition presented above requires class that implements interface [`IStateMachine`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IStateMachine.cs).
+
+### Notation structure
+Stateflows heavily uses so-called _lambda builder pattern_ to model nested structures. General idea is to have a lambda with fluent interface builder per nesting level.
+```csharp
+    // not actual method names
+    .AddContainer(b => b // 'b' stands for 'builder'
+        .AddItem(b => b // next level of structure - next lambda builder
+            .AddSubitem()
+        )
+        .AddItem() // lambda builders are often optional in Stateflows
+    )
+```
+Such approach is used to define Transitions within States, States within Composite States etc.
 
 # Interacting with State Machines
 
