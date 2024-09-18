@@ -6,6 +6,8 @@ In general, State consist of:
 
 * **Name**, uniquely identifying State within State Machine,
 * **Parent State**, if State is a substate of [Composite State](https://github.com/Stateflows/framework/wiki/composite-state),
-* **OnEntry**, a logic that is executed when State is entered,
-* **OnExit**, a logic that is executed when State is exited,
+* **OnEntry**, logic that is executed when State is entered,
+* **OnExit**, logic that is executed when State is exited,
 * Set of **outgoing [Transitions](https://github.com/Stateflows/framework/wiki/transitions)**.
+
+# Definition
