@@ -18,7 +18,7 @@ direction LR
 [*] --> New
 New --> Confirmed : Confirm
 ```
-Equivalent State Machine defined directly in `Program.cs` file:
+Equivalent Stateflows notation of State Machine can be done directly in `Program.cs` file:
 ##### Lambda-based notation
 ```csharp
 using Stateflows;
@@ -37,7 +37,7 @@ builder.Services
     );
 ```
 
-Yet, it is recommended to define State Machine as separate class:
+Yet, it is recommended to define State Machines as separate classes:
 ##### Type-based notation
 ```csharp
 using Stateflows.StateMachines;
