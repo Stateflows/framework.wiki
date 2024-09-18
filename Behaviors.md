@@ -80,4 +80,4 @@ namespace Example
 > * [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs) and [`IStateMachineBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineBehavior.cs) for State Machines,
 > * [`IActivityLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityLocator.cs) and [`IActivityBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityBehavior.cs) for Activities.
 > 
-> For more detailed documentation, please refer to [State Machines]() and [Activities](), respectively.
+> For more detailed documentation, please refer to [State Machines](https://github.com/Stateflows/framework/wiki/state-machines#interacting-with-state-machines) and [Activities](https://github.com/Stateflows/framework/wiki/activities#interacting-with-activities), respectively.
