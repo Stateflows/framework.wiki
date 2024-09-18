@@ -1,17 +1,21 @@
 # Overview
 
-State Machine is a Behavior type that is build on a concept of [UML State Machine](https://www.uml-diagrams.org/state-machine-diagrams.html).
+State Machine is a [Behavior](https://github.com/Stateflows/framework/wiki/behaviors) type that is build on a concept of [UML State Machine](https://www.uml-diagrams.org/state-machine-diagrams.html).
 
 State Machine consists of:
 
-1. Unique name that identifies State Machine class,
+1. Unique name that identifies State Machine Class,
 2. Set of [States](https://github.com/Stateflows/framework/wiki/states) that are representing **stable configurations** of State Machine (current state),
 3. Set of [Transitions](https://github.com/Stateflows/framework/wiki/transitions) that are connecting States and representing the way to **change** current state of State Machine.
 
 States can be nested via [Composite States](https://github.com/Stateflows/framework/wiki/composite-state), creating tree-like structure. Current state of State Machine is represented by **stack** of States that are currently active.
 
 # Definition
-UML notation of State Machine:
+Let's consider simple example of State Machine that represents generic business object called 'Document'. It has:
+* two states, 'New' and 'Confirmed',
+* one transition that changes state from 'New' to 'Confirmed', triggered by event 'Confirm'.
+
+This is how it looks in UML:
 ```mermaid
 stateDiagram-v2
 direction LR
@@ -19,7 +23,7 @@ direction LR
 New --> Confirmed : Confirm
 ```
 Equivalent Stateflows notation of State Machine can be done directly in `Program.cs` file:
-## Lambda-based notation
+
 ```csharp
 using Stateflows;
 using Stateflows.StateMachines;
@@ -36,10 +40,8 @@ builder.Services
         )
     );
 ```
-
 Yet, it is recommended to define State Machines as separate classes:
 
-## Type-based notation
 ```csharp
 using Stateflows.StateMachines;
 
@@ -72,10 +74,10 @@ builder.Services
 
 Type-based definition presented above requires class that implements interface [`IStateMachine`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IStateMachine.cs).
 
-### Notation structure
+## Notation structure
 Stateflows heavily uses so-called _lambda builder pattern_ to model nested structures. General idea is to have a lambda with fluent interface builder per nesting level.
 ```csharp
-    // not actual method names
+    // not actual method names ;-)
     .AddContainer(b => b // 'b' stands for 'builder'
         .AddItem(b => b // next level of structure - next lambda builder
             .AddSubitem()
