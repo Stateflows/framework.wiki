@@ -19,7 +19,7 @@ direction LR
 New --> Confirmed : Confirm
 ```
 Equivalent Stateflows notation of State Machine can be done directly in `Program.cs` file:
-##### Lambda-based notation
+## Lambda-based notation
 ```csharp
 using Stateflows;
 using Stateflows.StateMachines;
@@ -39,7 +39,7 @@ builder.Services
 
 Yet, it is recommended to define State Machines as separate classes:
 
-##### Type-based notation
+## Type-based notation
 ```csharp
 using Stateflows.StateMachines;
 
