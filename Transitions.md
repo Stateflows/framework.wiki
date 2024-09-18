@@ -16,7 +16,7 @@ stateDiagram-v2
 Source --> Target : Trigger [Guard] / Effect
 ```
 Equivalent Stateflows notation of Transition:
-##### Lambda-based notation
+## Lambda-based notation
 ```csharp
     /* fragment of State Machine definition */
     .AddState("Source", b => b
@@ -27,7 +27,7 @@ Equivalent Stateflows notation of Transition:
     )
     .AddState("Target")
 ```
-##### Type-based notation
+## Type-based notation
 ```csharp
     /* fragment of State Machine definition */
     .AddState<Source>(b => b
@@ -37,6 +37,8 @@ Equivalent Stateflows notation of Transition:
 ```
 
 > Using _lambda-based notation_ means that logic parts within Transition (Guard, Effect) are implemented directly in State Machine as lambdas. In _type-based notation_ these logic parts are implemented in separate class.
+
+## Types of Transitions
 
 There are three types of Transitions:
 
