@@ -53,3 +53,31 @@ State Machines are better suited to **manage interactive processes** and Activit
 
 ### Mixing both worlds
 Sometimes there is a need to combine both models, f.e. when process managed by State Machine involves heavy processing steps. Stateflows enables that by allowing developer to extend a State Machine with [Embedded Activities](https://github.com/Stateflows/framework/wiki/embedded-activities).
+
+# Interacting with Behavior
+
+Behavior Instance can be interacted with by sending [Events](https://github.com/Stateflows/framework/wiki/events) to it. In order to do that, instance handle must be located using [`IBehaviorLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Interfaces/IBehaviorLocator.cs):
+
+```csharp
+using Stateflows;
+
+namespace Example
+{
+    public class DocumentService(IBehaviorLocator locator) // IBehaviorLocator is available via Dependency Injection
+    {
+        public Task ConfirmAsync(int documentId)
+        {
+            if (locator.TryLocateBehavior(new BehaviorId(BehaviorType.StateMachine, "Document", documentId.ToString(), out var document))
+            {
+                await document.SendAsync(new Confirm());
+            }
+        }
+    }
+}
+```
+
+> Each Behavior type has its own, specialized types of locator and instance handle interfaces:
+> * [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs) and [`IStateMachineBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineBehavior.cs) for State Machines,
+> * [`IActivityLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityLocator.cs) and [`IActivityBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityBehavior.cs) for Activities.
+> 
+> For more detailed documentation, please refer to [State Machines]() and [Activities](), respectively.
