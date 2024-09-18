@@ -21,3 +21,35 @@ Each Behavior Instance has its own lifecycle:
 > Initialization can be customized, so developer can decide whether it should happen or not. Refer to [Custom initialization](https://github.com/Stateflows/framework/wiki/custom-initialization) for more details.
 
 3. Behavior Instance can also finish its work and be marked as `Finalized`, which means that no further Events will be consumed by it (with exception of some [System Events](https://github.com/Stateflows/framework/wiki/system-events)).
+
+# Definition
+
+To define Behavior, you must define [State Machine](https://github.com/Stateflows/framework/wiki/state-machines)
+or [Activity](https://github.com/Stateflows/framework/wiki/activities).
+
+## What should I choose?
+
+State Machines are better suited to **manage interactive processes** and Activities are tailored to **process loads of data**. Quick comparison:
+
+| State Machines | Activities |
+| - | - |
+| Models states flow | Models data flow |
+| Is executed sequentially | Is executed in parallel |
+| Should execute quickly | Can execute for long time |
+| Can accept [Events](https://github.com/Stateflows/framework/wiki/events) as [Transition](https://github.com/Stateflows/framework/wiki/transitions) triggers | Can accept [Events](https://github.com/Stateflows/framework/wiki/events) in [AcceptEventActions](https://github.com/Stateflows/framework/wiki/actions) |
+| - | Can accept [Tokens](https://github.com/Stateflows/framework/wiki/tokens) as input |
+| - | Can produce [Tokens](https://github.com/Stateflows/framework/wiki/tokens) as output |
+
+### When to use State Machine?
+* You have a business object which should behave differently in different states,
+* You want to integrate actions on a business object that are run by different clients,
+* You want to build your UI the way that enables only actions that are available for your business object,
+* You want to build UI wizard/creator process.
+
+### When to use Activity?
+* You have a heavy calculations to run,
+* You want to integrate data input from dirrent clients into single processing flow,
+* You want to add interactivity to your data processing.
+
+### Mixing both worlds
+Sometimes there is a need to combine both models, f.e. when process managed by State Machine involves heavy processing steps. Stateflows enables that by allowing developer to extend a State Machine with [Embedded Activities](https://github.com/Stateflows/framework/wiki/embedded-activities).
