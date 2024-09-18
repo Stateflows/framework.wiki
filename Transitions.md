@@ -2,7 +2,7 @@
 
 Transition is the way to change state of [State Machine](https://github.com/Stateflows/framework/wiki/state-machines).
 
-## Definition
+# Definition
 In general, Transition consists of:
 * **Trigger**, type of [Event](https://github.com/Stateflows/framework/wiki/events) that activates Transition,
 * **Source**, a [State](https://github.com/Stateflows/framework/wiki/states) that transition is coming from,
@@ -45,7 +45,7 @@ There are three types of Transitions:
 
 Single [State](https://github.com/Stateflows/framework/wiki/states) can have multiple Transitions triggered by various [Event](https://github.com/Stateflows/framework/wiki/events) types. Moreover, there can be multiple Transitions triggered by the same [Event](https://github.com/Stateflows/framework/wiki/events) type.
 
-## Evaluation
+# Evaluation
 When [Event](https://github.com/Stateflows/framework/wiki/events) is sent to [State Machine](https://github.com/Stateflows/framework/wiki/state-machines), Stateflows finds all Transitions triggered with this Event's type in current  [State](https://github.com/Stateflows/framework/wiki/states)'s stack. Guards of these Transitions are then evaluated, one by one, and first Transition which Guard returns `true` is fired. That causes Source [State](https://github.com/Stateflows/framework/wiki/states) to exit, Transition Effect is run, then Target [State](https://github.com/Stateflows/framework/wiki/states) is entered.
 
 > Note that *[Internal Transition](https://github.com/Stateflows/framework/wiki/internal-transition)* doesn't cause *Source [State](/states)* to exit nor *Target [State](https://github.com/Stateflows/framework/wiki/states)* to enter.
