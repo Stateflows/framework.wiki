@@ -2,9 +2,13 @@
 
 Core concept of Stateflows framework is **Behavior**: piece of **executable logic** which is **addressable**, has its own **persistent state** and can be interacted with by **[Events](https://github.com/Stateflows/framework/wiki/events)** sent to it and received from it.
 
-Stateflows provides two types of Behaviors:
+Behaviors differ in the way they accept and process incoming Events; they can use different _notations_ and have different _structure_, which is also _executed_ differently.
+
+Stateflows provides two notations (also called Behavior Types):
 1. [State Machine](https://github.com/Stateflows/framework/wiki/state-machines) (designed to manage **processes**),
 2. [Activity](https://github.com/Stateflows/framework/wiki/activities) (more suited for **data processing**).
+
+> Stateflows notations are based on [UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/PDF) behavioral diagrams specifications.
 
 Definition of Behavior (f.e. State Machine structure) is called **Behavior Class**.
 
@@ -76,7 +80,7 @@ namespace Example
 }
 ```
 
-> Each Behavior type has its own, specialized types of locator and Behavior handle interfaces:
+> Each Behavior Type has its own, specialized types of locator and Behavior handle interfaces:
 > * [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs) and [`IStateMachineBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineBehavior.cs) for State Machines,
 > * [`IActivityLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityLocator.cs) and [`IActivityBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityBehavior.cs) for Activities.
 > 
