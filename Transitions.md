@@ -68,7 +68,7 @@ Let's consider above example:
  7. `Target2`'s `onEntry` is called,
  8. Execution is complete with `Target2` as new current State of a State Machine.
 
-### Else Transitions
+## Else Transitions
 When State contains multiple Transitions with various Guards, sometimes it is handy to use Else Transition - a Guard-less Transition which is fired when all other Transitions with the same Trigger fail to fire. Such Transition can be considered a fallback from all of these Transitions.
 
 ```mermaid
@@ -93,7 +93,7 @@ Let's consider above example:
 
 > Else-ness of *Transition* is based on a *Trigger* type, not *Transition* type!
 
-### Nested States
+## Nested States
 
 Transitions defined on a higher nesting level of States structure are evaluated **before** more lower nesting level Transitions.
 ```mermaid
