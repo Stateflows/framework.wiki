@@ -8,19 +8,19 @@ Stateflows provides two types of Behaviors:
 
 Definition of Behavior (f.e. State Machine structure) is called **Behavior Class**.
 
-For each Behavior Class there can be multiple addressable entities called **Behavior Instances**, distinguished by string-based Instance ID.
+For each Behavior Class there can be multiple addressable Behaviors, distinguished by string-based Instance ID.
 
 # Lifecycle
 
-Each Behavior Instance has its own lifecycle:
+Each Behavior has its own lifecycle:
 
 1. Before any interaction with it, it has status `NotInitialized`.
-> Actually, before any interaction with Behavior Instance, it exist only _virtually_. Behavior Instance represents [virtual actor](https://www.google.com/search?q=virtual+actor+model) in Stateflows framework.
+> Actually, before any interaction with Behavior, it exist only _virtually_. Behavior represents [virtual actor](https://www.google.com/search?q=virtual+actor+model) in Stateflows framework.
 
-2. By default, first interaction (first [Event](https://github.com/Stateflows/framework/wiki/events) sent to it) initializes Behavior Instance and enables it to consume next incoming Events.
+2. By default, first interaction (first [Event](https://github.com/Stateflows/framework/wiki/events) sent to it) initializes Behavior and enables it to consume next incoming Events.
 > Initialization can be customized, so developer can decide whether it should happen or not. Refer to [Custom initialization](https://github.com/Stateflows/framework/wiki/custom-initialization) for more details.
 
-3. Behavior Instance can also finish its work and be marked as `Finalized`, which means that no further Events will be consumed by it (with exception of some [System Events](https://github.com/Stateflows/framework/wiki/system-events)).
+3. Behavior can also finish its work and be marked as `Finalized`, which means that no further Events will be consumed by it (with exception of some [System Events](https://github.com/Stateflows/framework/wiki/system-events)).
 
 # Definition
 
@@ -56,7 +56,7 @@ Sometimes there is a need to combine both models, f.e. when process managed by S
 
 # Interacting with Behavior
 
-Behavior Instance can be interacted with by sending [Events](https://github.com/Stateflows/framework/wiki/events) to it. In order to do that, instance handle must be located using [`IBehaviorLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Interfaces/IBehaviorLocator.cs):
+Behavior can be interacted with by sending [Events](https://github.com/Stateflows/framework/wiki/events) to it. In order to do that, Behavior handle must be located using [`IBehaviorLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Interfaces/IBehaviorLocator.cs):
 
 ```csharp
 using Stateflows;
@@ -76,7 +76,7 @@ namespace Example
 }
 ```
 
-> Each Behavior type has its own, specialized types of locator and instance handle interfaces:
+> Each Behavior type has its own, specialized types of locator and Behavior handle interfaces:
 > * [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs) and [`IStateMachineBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineBehavior.cs) for State Machines,
 > * [`IActivityLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityLocator.cs) and [`IActivityBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityBehavior.cs) for Activities.
 > 
