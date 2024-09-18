@@ -2,7 +2,6 @@
 
 Transition is the way to change state of [State Machine](https://github.com/Stateflows/framework/wiki/state-machines).
 
-# Definition
 In general, Transition consists of:
 * **Trigger**, type of [Event](https://github.com/Stateflows/framework/wiki/events) that activates Transition,
 * **Source**, a [State](https://github.com/Stateflows/framework/wiki/states) that transition is coming from,
@@ -10,6 +9,7 @@ In general, Transition consists of:
 * **Guard**, logic that decides if Transition should happen,
 * **Effect**, logic that is run when Transition happens.
 
+# Definition
 UML notation of Transition:
 ```mermaid
 stateDiagram-v2
