@@ -70,3 +70,6 @@ builder.Services
 ```
 
 Type-based definition presented above requires class that implements interface [`IStateMachine`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IStateMachine.cs).
+
+# Interacting with State Machines
+
