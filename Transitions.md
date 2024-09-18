@@ -35,6 +35,9 @@ Equivalent Stateflows notation of Transition:
     )
     .AddState<Target>()
 ```
+
+> Using _lambda-based notation_ means that logic parts within Transition (Guard, Effect) are implemented directly in State Machine as lambdas. In _type-based notation_ these logic parts are implemented in separate class.
+
 There are three types of Transitions:
 
 1. 'Regular' **[Transition](https://github.com/Stateflows/framework/wiki/transition)** that moves from one [State](https://github.com/Stateflows/framework/wiki/states) to another:
