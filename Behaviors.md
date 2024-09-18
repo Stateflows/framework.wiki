@@ -67,7 +67,7 @@ namespace Example
     {
         public Task ConfirmAsync(int documentId)
         {
-            if (locator.TryLocateBehavior(new BehaviorId(BehaviorType.StateMachine, "Document", documentId.ToString(), out var document))
+            if (locator.TryLocateBehavior(new BehaviorId(BehaviorType.StateMachine, "Document", documentId.ToString()), out var document))
             {
                 await document.SendAsync(new Confirm());
             }
