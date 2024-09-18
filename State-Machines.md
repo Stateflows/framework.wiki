@@ -73,3 +73,23 @@ Type-based definition presented above requires class that implements interface [
 
 # Interacting with State Machines
 
+State Machine Instance can be interacted with by sending [Events](https://github.com/Stateflows/framework/wiki/events) to it. In order to do that, instance handle must be located using [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs):
+
+```csharp
+using Stateflows;
+using Stateflows.StateMachines;
+
+namespace Example
+{
+    public class DocumentService(IStateMachineLocator locator) // IStateMachineLocator is available via Dependency Injection
+    {
+        public Task ConfirmAsync(int documentId)
+        {
+            if (locator.TryLocateStateMachine(new StateMachineId("Document", documentId.ToString()), out var document))
+            {
+                await document.SendAsync(new Confirm());
+            }
+        }
+    }
+}
+```
