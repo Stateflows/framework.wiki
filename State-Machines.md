@@ -89,7 +89,7 @@ Such approach is used to define Transitions within States, States within Composi
 
 # Interacting with State Machines
 
-State Machine Instance can be interacted with by sending [Events](https://github.com/Stateflows/framework/wiki/events) to it. In order to do that, instance handle must be located using [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs):
+State Machine Behavior can be interacted with by sending [Events](https://github.com/Stateflows/framework/wiki/events) to it. In order to do that, Behavior handle must be located using [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs):
 
 ```csharp
 using Stateflows;
