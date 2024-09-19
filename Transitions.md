@@ -58,6 +58,7 @@ There are two places where logic can be injected into Transition of any type, bo
 1. [Guard](https://github.com/Stateflows/framework/wiki/guards):
    - determines if Transition should happen,
    - must return bool value,
+   - lack of Guard on Transition means that there is an implicit true-returning Guard,
    - should not cause any side effect,
    - can be called multiple times on multiple Transitions, even the ones which won't eventually happen.
 2. [Effect](https://github.com/Stateflows/framework/wiki/effects):
