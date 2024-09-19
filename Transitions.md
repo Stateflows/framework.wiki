@@ -28,7 +28,7 @@ stateDiagram-v2
 Source --> Target : Trigger [Guard] / Effect
 ```
 Equivalent Stateflows notation of Transition:
-## Lambda-based notation
+## Lambda style
 ```csharp
     /* fragment of State Machine definition */
     .AddState("Source", b => b
@@ -39,7 +39,7 @@ Equivalent Stateflows notation of Transition:
     )
     .AddState("Target")
 ```
-## Type-based notation
+## Typed style
 ```csharp
     /* fragment of State Machine definition */
     .AddState<Source>(b => b
@@ -48,7 +48,7 @@ Equivalent Stateflows notation of Transition:
     .AddState<Target>()
 ```
 
-> Using _lambda-based notation_ means that logic parts within Transition (Guard, Effect) are implemented directly in State Machine as lambdas. In _type-based notation_ these logic parts are implemented in separate class.
+> Using _lambda style_ means that logic parts within Transition (Guard, Effect) are implemented directly in State Machine as lambdas. In _typed style_ these logic parts are implemented in separate class.
 
 
 ## Logic
@@ -64,7 +64,7 @@ There are two places where logic can be injected into Transition of any type, bo
    - is called when Transition happens, after OnExit of Source State and before OnEntry of Target State,
    - can cause side effects.
 
-The way of adding logic to Transition varies depending on used notation. For more details, refer to [Guards](https://github.com/Stateflows/framework/wiki/guards) or [Effects](https://github.com/Stateflows/framework/wiki/effects), respectively.
+The way of adding logic to Transition varies depending on used declaration style. For more details, refer to [Guards](https://github.com/Stateflows/framework/wiki/guards) or [Effects](https://github.com/Stateflows/framework/wiki/effects), respectively.
 
 # Evaluation
 When [Event](https://github.com/Stateflows/framework/wiki/events) is sent to [State Machine](https://github.com/Stateflows/framework/wiki/state-machines), Stateflows finds all Transitions triggered with this Event's type in current  [State](https://github.com/Stateflows/framework/wiki/states)'s stack. Guards of these Transitions are then evaluated, one by one, and first Transition which Guard returns `true` is fired. That causes Source [State](https://github.com/Stateflows/framework/wiki/states) to exit, Transition Effect is run, then Target [State](https://github.com/Stateflows/framework/wiki/states) is entered.
