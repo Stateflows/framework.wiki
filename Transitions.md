@@ -9,6 +9,18 @@ In general, Transition consists of:
 * **Guard**, logic that decides if Transition should happen,
 * **Effect**, logic that is run when Transition happens.
 
+## Types of Transitions
+
+There are three types of Transitions:
+
+1. 'Regular' **[Transition](https://github.com/Stateflows/framework/wiki/transition)** that moves from one [State](https://github.com/Stateflows/framework/wiki/states) to another:
+2. **[Internal Transition](https://github.com/Stateflows/framework/wiki/internal-transition)** that has no Target [State](https://github.com/Stateflows/framework/wiki/states),
+3. **[Default Transition](https://github.com/Stateflows/framework/wiki/default-transition)** that has no explicit Trigger [Event](https://github.com/Stateflows/framework/wiki/events).
+
+> Transitions are always defined on the level of Source [State](https://github.com/Stateflows/framework/wiki/states).
+
+Single [State](https://github.com/Stateflows/framework/wiki/states) can have multiple Transitions triggered by various [Event](https://github.com/Stateflows/framework/wiki/events) types. Moreover, there can be multiple Transitions triggered by the same [Event](https://github.com/Stateflows/framework/wiki/events) type.
+
 # Definition
 UML notation of Transition:
 ```mermaid
@@ -37,18 +49,6 @@ Equivalent Stateflows notation of Transition:
 ```
 
 > Using _lambda-based notation_ means that logic parts within Transition (Guard, Effect) are implemented directly in State Machine as lambdas. In _type-based notation_ these logic parts are implemented in separate class.
-
-## Types of Transitions
-
-There are three types of Transitions:
-
-1. 'Regular' **[Transition](https://github.com/Stateflows/framework/wiki/transition)** that moves from one [State](https://github.com/Stateflows/framework/wiki/states) to another:
-2. **[Internal Transition](https://github.com/Stateflows/framework/wiki/internal-transition)** that has no Target [State](https://github.com/Stateflows/framework/wiki/states),
-3. **[Default Transition](https://github.com/Stateflows/framework/wiki/default-transition)** that has no explicit Trigger [Event](https://github.com/Stateflows/framework/wiki/events).
-
-> Transitions are always defined on the level of Source [State](https://github.com/Stateflows/framework/wiki/states).
-
-Single [State](https://github.com/Stateflows/framework/wiki/states) can have multiple Transitions triggered by various [Event](https://github.com/Stateflows/framework/wiki/events) types. Moreover, there can be multiple Transitions triggered by the same [Event](https://github.com/Stateflows/framework/wiki/events) type.
 
 # Evaluation
 When [Event](https://github.com/Stateflows/framework/wiki/events) is sent to [State Machine](https://github.com/Stateflows/framework/wiki/state-machines), Stateflows finds all Transitions triggered with this Event's type in current  [State](https://github.com/Stateflows/framework/wiki/states)'s stack. Guards of these Transitions are then evaluated, one by one, and first Transition which Guard returns `true` is fired. That causes Source [State](https://github.com/Stateflows/framework/wiki/states) to exit, Transition Effect is run, then Target [State](https://github.com/Stateflows/framework/wiki/states) is entered.
