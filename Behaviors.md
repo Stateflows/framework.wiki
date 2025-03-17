@@ -4,11 +4,12 @@ Core concept of Stateflows framework is **Behavior**: piece of **executable logi
 
 Behaviors differ in the way they accept and process incoming Events; they can use different _notations_ and have different _structure_, which is also _executed_ differently.
 
-Stateflows provides two notations (also called Behavior Types):
+Stateflows provides three Behavior Types:
+1. [Action](https://github.com/Stateflows/framework/wiki/actions) (designed for **simple tasks** that do not require structured workflows),
 1. [State Machine](https://github.com/Stateflows/framework/wiki/state-machines) (designed to manage **processes**),
 2. [Activity](https://github.com/Stateflows/framework/wiki/activities) (more suited for **data processing**).
 
-> Stateflows notations are based on [UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/PDF) behavioral diagrams specifications.
+> Stateflows [State Machine](https://github.com/Stateflows/framework/wiki/state-machines) and [Activity](https://github.com/Stateflows/framework/wiki/activities) notations are based on [UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/PDF) behavioral diagrams specifications.
 
 Definition of Behavior (f.e. State Machine structure) is called **Behavior Class**.
 
@@ -28,21 +29,20 @@ Each Behavior has its own lifecycle:
 
 # Definition
 
-To define Behavior, you must define [State Machine](https://github.com/Stateflows/framework/wiki/state-machines)
-or [Activity](https://github.com/Stateflows/framework/wiki/activities).
+To define Behavior, you must define [State Machine](https://github.com/Stateflows/framework/wiki/state-machines), [Activity](https://github.com/Stateflows/framework/wiki/activities) or [Action](https://github.com/Stateflows/framework/wiki/actions).
 
 ## What should I choose?
 
 State Machines are better suited to **manage interactive processes** and Activities are tailored to **process loads of data**. Quick comparison:
 
-| State Machines | Activities |
-| - | - |
-| Models states flow | Models data flow |
-| Is executed sequentially | Is executed in parallel |
-| Should execute quickly | Can execute for long time |
-| Can accept [Events](https://github.com/Stateflows/framework/wiki/events) as [Transition](https://github.com/Stateflows/framework/wiki/transitions) triggers | Can accept [Events](https://github.com/Stateflows/framework/wiki/events) in [AcceptEventActions](https://github.com/Stateflows/framework/wiki/actions) |
-| - | Can accept [Tokens](https://github.com/Stateflows/framework/wiki/tokens) as input |
-| - | Can produce [Tokens](https://github.com/Stateflows/framework/wiki/tokens) as output |
+| Actions | State Machines | Activities |
+| - | - | - |
+| Executes chunk of code without additional structures | Models states flow | Models data flow |
+| Is executed sequentially | Is executed sequentially | Is executed in parallel |
+| Can execute for long time | Should execute quickly | Can execute for long time |
+| Doesn't accept [Events](https://github.com/Stateflows/framework/wiki/events) outsite of standard set | Can accept [Events](https://github.com/Stateflows/framework/wiki/events) as [Transition](https://github.com/Stateflows/framework/wiki/transitions) triggers | Can accept [Events](https://github.com/Stateflows/framework/wiki/events) in [AcceptEventActions](https://github.com/Stateflows/framework/wiki/actions) |
+| Can accept [Tokens](https://github.com/Stateflows/framework/wiki/tokens) as input |- | Can accept [Tokens](https://github.com/Stateflows/framework/wiki/tokens) as input |
+| Can accept [Tokens](https://github.com/Stateflows/framework/wiki/tokens) as input |- | Can produce [Tokens](https://github.com/Stateflows/framework/wiki/tokens) as output |
 
 ### When to use State Machine?
 * You have a business object which should behave differently in different states,
@@ -51,12 +51,15 @@ State Machines are better suited to **manage interactive processes** and Activit
 * You want to build UI wizard/creator process.
 
 ### When to use Activity?
-* You have a heavy calculations to run,
-* You want to integrate data input from dirrent clients into single processing flow,
+* You have heavy calculations to run,
+* You want to integrate data input from different clients into single processing flow,
 * You want to add interactivity to your data processing.
 
+### When to use Action?
+* You have a simple, but heavy calculations to run.
+
 ### Mixing both worlds
-Sometimes there is a need to combine both models, f.e. when process managed by State Machine involves heavy processing steps. Stateflows enables that by allowing developer to extend a State Machine with [Embedded Activities](https://github.com/Stateflows/framework/wiki/embedded-activities).
+Sometimes there is a need to combine both models, f.e. when process managed by State Machine involves heavy processing steps. Stateflows enables that by allowing developer to extend a State Machine with [Embedded Activities](https://github.com/Stateflows/framework/wiki/embedded-activities) and [Embedded Actions](https://github.com/Stateflows/framework/wiki/embedded-actions).
 
 # Interacting with Behavior
 
@@ -82,6 +85,7 @@ namespace Example
 
 > Each Behavior Type has its own, specialized types of locator and Behavior handle interfaces:
 > * [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs) and [`IStateMachineBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineBehavior.cs) for State Machines,
-> * [`IActivityLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityLocator.cs) and [`IActivityBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityBehavior.cs) for Activities.
+> * [`IActivityLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityLocator.cs) and [`IActivityBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Activities/Interfaces/IActivityBehavior.cs) for Activities,
+> * [`IActionLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Actions/Interfaces/IActionLocator.cs) and [`IActionBehavior`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/Actions/Interfaces/IActionBehavior.cs) for Actions.
 > 
-> For more detailed documentation, please refer to [State Machines](https://github.com/Stateflows/framework/wiki/state-machines#interacting-with-state-machines) and [Activities](https://github.com/Stateflows/framework/wiki/activities#interacting-with-activities), respectively.
+> For more detailed documentation, please refer to [State Machines](https://github.com/Stateflows/framework/wiki/state-machines#interacting-with-state-machines), [Activities](https://github.com/Stateflows/framework/wiki/activities#interacting-with-activities), and [Actions](https://github.com/Stateflows/framework/wiki/actions#interacting-with-actions), respectively.
