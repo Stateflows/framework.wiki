@@ -10,4 +10,57 @@ In general, State consist of:
 * **OnExit**, logic that is executed when State is exited,
 * Set of **outgoing [Transitions](https://github.com/Stateflows/framework/wiki/transitions)**.
 
+
+## Types of States
+
+There are four types of States:
+
+1. Simple **[State](https://github.com/Stateflows/framework/wiki/state)** that can have any number of outgoing [Transitions](https://github.com/Stateflows/framework/wiki/transitions),
+2. **[Composite State](https://github.com/Stateflows/framework/wiki/composite-state)** that can have any number of outgoing [Transitions](https://github.com/Stateflows/framework/wiki/transitions) and any number of [States](https://github.com/Stateflows/framework/wiki/states) (called its **substates**) having their own [Transitions](https://github.com/Stateflows/framework/wiki/transitions),
+3. **[Orthogonal State](https://github.com/Stateflows/framework/wiki/orthogonal-state)** that is similar to [Composite State](https://github.com/Stateflows/framework/wiki/composite-state), but its substates are grouped in any number of [Regions](https://github.com/Stateflows/framework/wiki/transitions) that are considered **orthogonal / parallel**,
+4. **[Final State](https://github.com/Stateflows/framework/wiki/final-state)** that marks the end of State's flow and can't have any outgoing [Transitions](https://github.com/Stateflows/framework/wiki/transitions) nor **OnEntry / OnExit** logic.
+
 # Definition
+
+
+UML notation of two States connected by Transition:
+```mermaid
+stateDiagram-v2
+SourceState --> TargetState
+```
+Equivalent Stateflows notation of States:
+## Lambda style
+```csharp
+    /* fragment of State Machine definition */
+    .AddState("SourceState", b => b
+        .AddDefaultTransition("TargetState")
+    )
+    .AddState("TargetState")
+```
+
+> Using _lambda style_ means that States are represented by string names passed as parameters to `Add*State` methods.
+
+## Typed style
+```csharp
+    /* fragment of State Machine definition */
+    .AddState<SourceState>(b => b
+        .AddDefaultTransition<TargetState>()
+    )
+    .AddState<TargetState>()
+```
+
+> Using _typed style_ means that States are represented by classes that are referenced in typed overloads of `Add*State` methods. Such classes must implement proper interfaces - refer to detailed description of [State](https://github.com/Stateflows/framework/wiki/state), [Composite State](https://github.com/Stateflows/framework/wiki/composite-state) or [Orthogonal State](https://github.com/Stateflows/framework/wiki/orthogonanstate) for more.
+
+
+## Logic
+
+There are two places where logic can be injected into State (except Final State), both optional:
+
+1. [OnEntry](https://github.com/Stateflows/framework/wiki/onEntry):
+   - is called whenever State is entered,
+   - can cause side effects.
+2. [OnExit](https://github.com/Stateflows/framework/wiki/onExit):
+   - is called whenever State is exited,
+   - can cause side effects.
+
+The way of adding logic to States varies depending on used declaration style. For more details, refer to [OnEntry](https://github.com/Stateflows/framework/wiki/onEntry) or [OnExit](https://github.com/Stateflows/framework/wiki/onExit), respectively.
