@@ -22,11 +22,13 @@ There are three types of Transitions:
 Single [State](https://github.com/Stateflows/framework/wiki/states) can have multiple Transitions triggered by various [Event](https://github.com/Stateflows/framework/wiki/events) types. Moreover, there can be multiple Transitions triggered by the same [Event](https://github.com/Stateflows/framework/wiki/events) type.
 
 # Definition
+
 UML notation of Transition:
 ```mermaid
 stateDiagram-v2
 Source --> Target : Trigger [Guard] / Effect
 ```
+
 Equivalent Stateflows notation of Transition:
 ## Lambda style
 ```csharp
@@ -39,6 +41,8 @@ Equivalent Stateflows notation of Transition:
     )
     .AddState("Target")
 ```
+> Using _lambda style_ means that logic parts within Transition (Guard, Effect) are implemented directly in State Machine as lambdas.
+
 ## Typed style
 ```csharp
     /* fragment of State Machine definition */
@@ -48,7 +52,7 @@ Equivalent Stateflows notation of Transition:
     .AddState<Target>()
 ```
 
-> Using _lambda style_ means that logic parts within Transition (Guard, Effect) are implemented directly in State Machine as lambdas. In _typed style_ these logic parts are implemented in separate class.
+> Using _typed style_ means that logic parts within Transition (Guard, Effect) are implemented as separate classes and referenced using typed overloads of `Add*` methods.
 
 
 ## Logic
