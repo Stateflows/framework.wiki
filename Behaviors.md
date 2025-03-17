@@ -37,7 +37,7 @@ State Machines are better suited to **manage interactive processes** and Activit
 
 | Actions | State Machines | Activities |
 | - | - | - |
-| Executes chunk of code without additional structures | Models states flow | Models data flow |
+| Executes given code directly | Models states flow | Models data flow |
 | Is executed sequentially | Is executed sequentially | Is executed in parallel |
 | Can execute for long time | Should execute quickly | Can execute for long time |
 | Doesn't accept [Events](https://github.com/Stateflows/framework/wiki/events) outsite of standard set | Can accept [Events](https://github.com/Stateflows/framework/wiki/events) as [Transition](https://github.com/Stateflows/framework/wiki/transitions) triggers | Can accept [Events](https://github.com/Stateflows/framework/wiki/events) in [AcceptEventActions](https://github.com/Stateflows/framework/wiki/actions) |
