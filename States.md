@@ -8,6 +8,8 @@ In general, State consist of:
 * **Parent State**, if State is a substate of [Composite State](https://github.com/Stateflows/framework/wiki/composite-state) or [Orthogonal State](https://github.com/Stateflows/framework/wiki/orthogonal-state),
 * **OnEntry**, logic that is executed when State is entered,
 * **OnExit**, logic that is executed when State is exited,
+* **OnInitialize**, logic that is executed when State is initialized (Composite and Orthogonal States only),
+* **OnFinalize**, logic that is executed when State is finalized (Composite and Orthogonal States only),
 * Set of **outgoing [Transitions](https://github.com/Stateflows/framework/wiki/transitions)**.
 
 
