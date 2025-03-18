@@ -38,7 +38,7 @@ Equivalent Stateflows notation of States:
     .AddState("AnotherState")
 ```
 
-> Using _lambda style_ here means that each bit of State logic is implemented as lambda function passed as parameters to `AddOn*` methods in State definition.
+> Using _lambda style_ here means that is referred by string name and each bit of State logic is implemented as lambda function passed as parameters to `AddOn*` methods in State definition.
 
 ## Typed style
 ```csharp
