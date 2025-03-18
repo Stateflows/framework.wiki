@@ -73,3 +73,20 @@ For [Composite](https://github.com/Stateflows/framework/wiki/composite-state) an
 2. [OnFinalize](https://github.com/Stateflows/framework/wiki/onFinalize):
    - is called whenever [Final State](https://github.com/Stateflows/framework/wiki/final-state) within [Composite State](https://github.com/Stateflows/framework/wiki/composite-state) / [Orthogonal State](https://github.com/Stateflows/framework/wiki/composite-state)'s [Region](https://github.com/Stateflows/framework/wiki/regions) is reached,
    - can cause side effects.
+
+## Deferring Events
+
+Each State, regardless of its type, can defer any number of [Events](https://github.com/Stateflows/framework/wiki/events).
+
+Deferring an [Event](https://github.com/Stateflows/framework/wiki/events) means that whenever State Machine [Behavior](https://github.com/Stateflows/framework/wiki/behavior) receives an [Event](https://github.com/Stateflows/framework/wiki/events) which is not consumed in current configuration of States (there are no [Transitions](https://github.com/Stateflows/framework/wiki/transitions) triggered by this Event), Event instance is serialized and stored for future use. When State Machine instance changes current configuration of States, Stateflows checks if there are any stored Events that are no longer deferred and if it is the case, immediately dispatches them to this Behavior instance.
+
+Event can be deferred using `AddDeferredEvent<TEvent>()` method on the level of State:
+```csharp
+    /* fragment of State Machine definition */
+    .AddState("SourceState", b => b
+        .AddDeferredEvent<TargetState>()
+    )
+```
+
+
+> State cannot defer an Event which is triggering any of its Transitions.
