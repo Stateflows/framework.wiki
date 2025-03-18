@@ -76,10 +76,12 @@ Equivalent Stateflows notation of States:
 > Using _typed style_ here means that State is a class that is referenced in typed overloads of `AddOn*` methods in State Machine definition.
 
 Class can be used as Composite State if it implements at least one interface from `ICompositeState*` family:
-- [`ICompositeState`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IState.cs#L10) - simply represents State,
-- [`ICompositeStateEntry`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IState.cs#L13) - represents State with OnEntry logic implemented as `OnEntryAsync()` method,
-- [`ICompositeStateExit`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IState.cs#L18) - represents State with OnExit logic implemented as `OnExitAsync()` method,
-- [`ICompositeStateDefinition`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IState.cs#L23) - represents State with additional `Build()` method that allows to extend its definition, for example to define Transitions within State class.
+- [`ICompositeState`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ICompositeState.cs#L6) - simply represents Composite State,
+- [`ICompositeStateEntry`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ICompositeState.cs#L9) - represents Composite State with OnEntry logic implemented as `OnEntryAsync()` method,
+- [`ICompositeStateExit`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ICompositeState.cs#L12) - represents Composite State with OnExit logic implemented as `OnExitAsync()` method,
+- [`ICompositeStateInitialization`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ICompositeState.cs#L15) - represents Composite State with OnInitialize logic implemented as `OnInitializeAsync()` method,
+- [`ICompositeStateFinalization`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ICompositeState.cs#L20) - represents Composite State with OnFinalize logic implemented as `OnFinalizeAsync()` method,
+- [`ICompositeStateDefinition`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ICompositeState.cs#L25) - represents Composite State with additional `Build()` method that allows to extend its definition, for example to define Transitions within State class.
 
 State logic may also be split into several classes like in the example:
 
@@ -117,7 +119,7 @@ State logic may also be split into several classes like in the example:
 ```
 This technique enables reusing of State's logic, but there is an important concern of _State identity_ to be considered.
 
-## State identity
+# State identity
 
 State is uniquely represented within State Machine by string name. That rule applies to all States, defined both styles - lambda and typed. Both definition styles can interact freely, but it is important for States to be referred to (as Transition targets) by a proper name.
 
