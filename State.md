@@ -128,7 +128,9 @@ In lambda-style definition, State name is given explicitly. In typed-style defin
     .AddState<SimpleState>(b => b
         .AddDefaultTransition("stringNamed")
     )
-    .AddState<StringNamedState>("stringNamed") // this State is identified as "stringNamed", so this string name must be used in above Transition
+
+    // this State is identified as "stringNamed", so this string name must be used in above Transition
+    .AddState<StringNamedState>("stringNamed")
 ```
 
 Sometimes it may become handy to refer to typed States by string. In such cases, following technique should be used:
@@ -138,8 +140,12 @@ Sometimes it may become handy to refer to typed States by string. In such cases,
 
     /* fragment of State Machine definition */
     .AddState("lambdaState", b => b
-        .AddDefaultTransition(State<TypedState>.Name) // to obtain name that identifies TypedState, State<T>.Name should be used
-        .AddDefaultTransition(State.GetName(typeof(TypedState)) // ...this is possible also for State types available as value
+
+        // to obtain name that identifies TypedState, State<T>.Name should be used
+        .AddDefaultTransition(State<TypedState>.Name)
+
+        // ...this is possible also for State types available as value
+        .AddDefaultTransition(State.GetName(typeof(TypedState))
     )
     .AddState<TypedState>()
 ```
