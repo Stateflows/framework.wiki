@@ -1,4 +1,4 @@
-# Overview of Stateflows framework
+# Stateflows framework concepts
 
 Stateflows framework is .NET toolkit to implement UML-based, executable [Behaviors](https://github.com/Stateflows/framework/wiki/behaviors): [Actions](https://github.com/Stateflows/framework/wiki/actions), [State Machines](https://github.com/Stateflows/framework/wiki/state-machines), and [Activities](https://github.com/Stateflows/framework/wiki/activities). It aims to help developers in building process-based business applications.
 
