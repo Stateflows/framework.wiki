@@ -138,3 +138,5 @@ Class can be used as Orthogonal State if it implements at least one interface fr
 - [`IOrthogonalStateInitialization`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IOrthogonalState.cs#L14) - represents Orthogonal State with OnInitialize logic implemented as `OnInitializeAsync()` method,
 - [`IOrthogonalStateFinalization`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IOrthogonalState.cs#L17) - represents Orthogonal State with OnFinalize logic implemented as `OnFinalizeAsync()` method,
 - [`IOrthogonalStateDefinition`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IOrthogonalState.cs#L20) - represents Orthogonal State with additional `Build()` method that allows to extend its definition, for example to define Transitions and/or Regions within State class.
+
+Creating multiple classes that are implementing different interfaces enables reusing of State's logic, but there is an important concern of [State identity](https://github.com/Stateflows/framework/wiki/state-identity) to be considered.
