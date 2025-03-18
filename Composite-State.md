@@ -2,6 +2,8 @@
 
 Composite State represents stable configuration of [State Machine](https://github.com/Stateflows/framework/wiki/state-machines) that also contains its own set of States (referred to as its **substates**). Composite State is the way to introduce **State nesting** concept to defined State Machine.
 
+Composite State can be seen as [Orthogonal State](https://github.com/Stateflows/framework/wiki/orthogonal-state) with exactly one [Region](https://github.com/Stateflows/framework/wiki/regions) - no orthogonality (parallelism), just nesting of States.
+
 Composite State consist of:
 
 * **Name**, uniquely identifying State within State Machine,
