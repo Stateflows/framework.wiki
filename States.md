@@ -64,3 +64,12 @@ There are two places where logic can be injected into State (except Final State)
    - can cause side effects.
 
 The way of adding logic to States varies depending on used declaration style. For more details, refer to [OnEntry](https://github.com/Stateflows/framework/wiki/onEntry) or [OnExit](https://github.com/Stateflows/framework/wiki/onExit), respectively.
+
+For [Composite](https://github.com/Stateflows/framework/wiki/composite-state) and [Orthogonal States](https://github.com/Stateflows/framework/wiki/orthogonal-state), there are two additional logic units:
+
+1. [OnInitialize](https://github.com/Stateflows/framework/wiki/onInitialize):
+   - is called whenever initial substate within [Composite State](https://github.com/Stateflows/framework/wiki/composite-state) / [Orthogonal State](https://github.com/Stateflows/framework/wiki/composite-state)'s [Region](https://github.com/Stateflows/framework/wiki/regions) is entered,
+   - can cause side effects.
+2. [OnFinalize](https://github.com/Stateflows/framework/wiki/onFinalize):
+   - is called whenever [Final State](https://github.com/Stateflows/framework/wiki/final-state) within [Composite State](https://github.com/Stateflows/framework/wiki/composite-state) / [Orthogonal State](https://github.com/Stateflows/framework/wiki/composite-state)'s [Region](https://github.com/Stateflows/framework/wiki/regions) is reached,
+   - can cause side effects.
