@@ -1,3 +1,5 @@
+- [Overview](https://github.com/Stateflows/framework/wiki/overview)
+- [Installation](https://github.com/Stateflows/framework/wiki/installation)
 - [Behaviors](https://github.com/Stateflows/framework/wiki/behaviors)
   - [State Machines](https://github.com/Stateflows/framework/wiki/state-machines)
     - Building blocks
