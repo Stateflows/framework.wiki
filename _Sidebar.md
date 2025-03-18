@@ -1,6 +1,6 @@
 - [Behaviors](https://github.com/Stateflows/framework/wiki/behaviors)
   - [State Machines](https://github.com/Stateflows/framework/wiki/state-machines)
-    - Building blocks:
+    - Building blocks
       - [States](https://github.com/Stateflows/framework/wiki/states)
         - [State](https://github.com/Stateflows/framework/wiki/state)
         - [Composite State](https://github.com/Stateflows/framework/wiki/composite-state)
