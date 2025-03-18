@@ -110,7 +110,7 @@ This technique enables reusing of State's logic, but there is an important conce
 
 ## State identity
 
-State is uniquely represented within State Machine by string name. That rule applies to all States, defined both styles - lambda and typed. Both definition styles can interact freely, but it is important that States are referred to (as Transition targets) by a proper name.
+State is uniquely represented within State Machine by string name. That rule applies to all States, defined both styles - lambda and typed. Both definition styles can interact freely, but it is important for States to be referred to (as Transition targets) by a proper name.
 
 > Important!<br/><br/>
 > If you are using multiple classes that are implementing different parts of State's logic, you must remember which one is _actually_ representing the State - the one used in `AddState<>()` method. Classes referenced in `AddOnEntry<>()` / `AddOnExit<>()` methods calls are not considered States that can be referred as Transition targets.
