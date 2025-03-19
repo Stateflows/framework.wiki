@@ -5,6 +5,16 @@ Stateflows framework is .NET toolkit to implement UML-based, executable [Behavio
 
 Stateflows concept is based on [virtual actor model](https://www.google.com/search?q=virtual+actor+model): each Behavior instance executes independently in reaction to incoming messages (called [Events](https://github.com/Stateflows/framework/wiki/events)). Way the Behavior is processing Events is determined by its definition, expressed in pure C# code using UML-based State Machine or Activity notation.
 
+## Communication
+
+Stateflows provides various ways of communication with Behavior instances, all message-oriented and based on Events that can be of any type:
+
+- Behavior instances can receive Events sent to them by the clients, they can also send Events to other instances and to themselves,
+
+- Event implementing `IRequest<>` interface is a **request** and Behavior instance which receives it can provide a **response** to it,
+
+- Behavior instances also can **publish** notification Events - clients and other instances can **subscribe** to them.
+
 ## State
 
 Each Behavior instance is uniquely addressed and able to keep its own independent state between calls. This state consists of current configuration of State Machine or Activity, but also [Context Values](https://github.com/Stateflows/framework/wiki/context-values) which are available for developers implementing Behavior's logic.
