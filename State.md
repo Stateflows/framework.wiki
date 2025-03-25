@@ -38,7 +38,7 @@ Equivalent Stateflows notation of States:
     .AddState("AnotherState")
 ```
 
-> Using _lambda style_ here means that is referred by string name and each bit of State logic is implemented as lambda function passed as parameters to `AddOn*` methods in State definition.
+> Using _lambda style_ here means that State is referred to by string name and each bit of State logic is implemented as lambda function passed as parameters to `AddOn*` methods in State definition.
 
 ## Typed style
 ```csharp
@@ -64,7 +64,7 @@ Equivalent Stateflows notation of States:
     )
     .AddState<AnotherState>()
 ```
-> Using _typed style_ here means that State is a class that is referenced in typed overloads of `AddOn*` methods in State Machine definition.
+> Using _typed style_ here means that State is a class that is referenced in typed overloads of `Add*` methods in State Machine definition.
 
 Class can be used as State if it implements at least one interface from `IState*` family:
 - [`IState`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IState.cs#L10) - simply represents State,
