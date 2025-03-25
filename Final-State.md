@@ -43,7 +43,7 @@ If there is just one Final State in State Machine, shortened notation with defau
     .AddFinalState()
 ```
 
-> Using _lambda style_ here means that Final State is referred by string name.
+> Using _lambda style_ here means that Final State is referred to by string name.
 
 ## Typed style
 ```csharp
