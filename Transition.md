@@ -125,7 +125,7 @@ This technique enables reusing of Transition's logic.
 
 ## Generic Transitions
 
-If Transition logic does not rely on Trigger Event data, Transition classes may be created by implementing at least one interface from `ITransition*` family:
+If Transition logic does not rely on Trigger Event data and is suitable to be reused in other Transitions, Transition classes may be created by implementing at least one interface from `ITransition*` family:
 - [`ITransitionGuard`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ITransition.cs#L40) - represents Transition with Guard logic implemented as `GuardAsync()` method,
 - [`ITransitionEffect`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ITransition.cs#L46) - represents Transition with Effect logic implemented as `EffectAsync()` method,
 - [`ITransitionDefinition`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/ITransition.cs#L52) - represents Transition with additional `Build()` method that allows to extend its definition, for example to define Guards and Effects in Transition class.
