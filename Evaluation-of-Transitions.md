@@ -66,3 +66,25 @@ Let's consider above example:
  5. `Effect1` is called,
  6. `Substate2`'s `onEntry` is called,
  7. Execution is complete with `State1` / `Substate2` as new current States of a State Machine.
+
+## Local Transitions
+
+For the purposes of fine-tuning specific Transition like "from parent state to substate (direct or not)" or "from substate (direct or not) to state" UML specifies that [Transitions might be local or external](https://en.wikipedia.org/wiki/UML_state_machine#Local_versus_external_transitions). The difference is this:
+- when local Transitions happens:
+  - Transition Source _will not be exited and reentered_ if Transition Target is a substate (direct or not) of a Source,
+  - Transition Target _will not be exited and reentered_ if Transition Source is a substate (direct or not) of a Target,
+- when external (non-local) Transition happens, Transition Source is _always exited_ and Transition Target is _always entered_.
+
+Stateflows provides a way to change Transition _localness_ by calling `SetIsLocal()` method on the level of Transition definition:
+
+```csharp
+    /* fragment of State Machine definition */
+    .AddCompositeState("SomeState", b => b
+        .AddTransition<TriggerEvent>("Substate", b => b
+            .SetIsLocal(false)
+        )
+        .AddState("Substate")
+    )
+```
+
+By default, all Transitions in Stateflows State Machines are **local**.
