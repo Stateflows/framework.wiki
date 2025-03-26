@@ -101,7 +101,7 @@ Transition logic may also be split into several classes like in the example:
 
     public class MyDefaultEffect : IDefaultTransitionEffect
     {
-        public Task EffectAsync(TriggerEvent @event)
+        public Task EffectAsync()
         {
             /* logic here */
         }
