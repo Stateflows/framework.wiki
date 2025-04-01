@@ -40,7 +40,7 @@ If there is just one Final State in State Machine, shortened notation with defau
     .AddState("InitialState", b => b
         .AddTransition<Finish>(FinalState.Name)
     )
-    .AddFinalState()
+    .AddFinalState() // no name provided here, default name used
 ```
 
 > Using _lambda style_ here means that Final State is referred to by string name.
@@ -58,6 +58,4 @@ If there is just one Final State in State Machine, shortened notation with defau
 ```
 > Using _typed style_ here means that Final State is represented by a class, in the example predefined [`FinalState`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Classes/Model/FinalState.cs) class is used.
 
-Class can be used as Final State if it implements interface [`IFinalState`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IState.cs#L28). Stateflows provides predefined [`FinalState`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Classes/Model/FinalState.cs) class which is sealed and cannot be inherited from.
-
-`FinalState` class makes defining State Machines easier (no need to declare empty class), but there is an important concern of [State identity](https://github.com/Stateflows/framework/wiki/state-identity) to be considered.
+[`FinalState`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Classes/Model/FinalState.cs) class can be used as a target for typed style Transitions if State Machine contains _just one_ Final State. If there are more Final States, there is an important concern of [State identity](https://github.com/Stateflows/framework/wiki/state-identity) to be considered.
