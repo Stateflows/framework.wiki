@@ -84,7 +84,7 @@ Let's consider simple example of State Machine that represents generic business 
 This is how it looks in UML:
 ```mermaid
 stateDiagram-v2
-direction LR
+
 [*] --> New
 New --> Confirmed : Confirm
 ```
@@ -106,7 +106,7 @@ builder.Services
         )
     );
 ```
-Yet, it is recommended to define State Machines as separate classes:
+Above example State Machine directly in `Program.cs` file - it is the simplest way to define it. Yet, for most scenarions it is recommended to define State Machines as separate classes:
 
 ```csharp
 using Stateflows.StateMachines;

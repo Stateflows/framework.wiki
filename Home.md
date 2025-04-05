@@ -1,3 +1,3 @@
 Welcome to the Stateflows framework wiki!
 
-* [Installation](https://github.com/Stateflows/framework/wiki/installation)
+Use left menu to find the topic you are interested in or just start with [the overview](https://github.com/Stateflows/framework/wiki/overview).
