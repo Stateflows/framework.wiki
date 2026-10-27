@@ -1,177 +1,179 @@
-# Overview
+# State Machines
 
-State Machine is a [Behavior](https://github.com/Stateflows/framework/wiki/behaviors) type that is build on a concept of [UML State Machine](https://www.uml-diagrams.org/state-machine-diagrams.html).
+A State Machine is a Stateflows Behavior defined as a UML state machine. It processes events according to its active state configuration and transitions. Use it for event-driven lifecycles and interactive processes whose behavior depends on the current state.
 
-State Machine consists of:
-
-1. Unique name that identifies State Machine Class,
-2. Set of [States](https://github.com/Stateflows/framework/wiki/states) that are representing **stable configurations** of State Machine (current state),
-3. Set of [Transitions](https://github.com/Stateflows/framework/wiki/transitions) that are connecting States and representing the way to **change** current state of State Machine.
-
-## Features
-
-Stateflows State Machine engine supports following features:
-
-### States and Transitions
-
-[States](https://github.com/Stateflows/framework/wiki/states) are representing stable configurations of State Machine instance. [Transitions](https://github.com/Stateflows/framework/wiki/transitions) that are connecting States are representing rules that must be followed to change active State: Trigger describing an Event that causes the change, Guard that checks if change can happen and Effect that causes side effect of change.
-
-### Internal Transitions
-
-[States](https://github.com/Stateflows/framework/wiki/state) can define [Internal Transitions](https://github.com/Stateflows/framework/wiki/internal-transition) that can react to incoming Event without changing current States configuration.
-
-### Default Transitions
-
-[States](https://github.com/Stateflows/framework/wiki/states) can define [Default Transitions](https://github.com/Stateflows/framework/wiki/default-transition) which are automaticaly triggered whenever they are available in current States configuration.
-
-### Else Transitions
-
-All kinds of [Transitions](https://github.com/Stateflows/framework/wiki/transitions) are supporting [else Transitions](https://github.com/Stateflows/framework/wiki/transitions#else-transitions) to enable developers to model if-else or switch-else scenarios of States flow.
-
-### Choice and Junction
-
-States flow can also be controlled by using Choice and Junction pseudostates.
-
-### Hierarchy
-
-States can be nested via [Composite States](https://github.com/Stateflows/framework/wiki/composite-state) and [Orthogonal States](https://github.com/Stateflows/framework/wiki/orthogonal-state), creating tree-like structure. Current state of State Machine is represented by **tree** of States that are currently active.
-
-### Orthogonality
-
-[Orthogonal States](https://github.com/Stateflows/framework/wiki/orthogonal-state) have multiple [Regions](https://github.com/Stateflows/framework/wiki/regions) that contain [States](https://github.com/Stateflows/framework/wiki/states). States from different Regions can be active at the same time, enabling developers to model independent scenarios within one model - just like CapsLock and NumLock can have independent state in one keyboard.
-
-### Fork and Join
-
-[States](https://github.com/Stateflows/framework/wiki/states) that are orthognal to each other can be entered simultanously using Fork and exited simultanously using Join pseudostates.
-
-### Multi-level Transitions
-
-[Transitions](https://github.com/Stateflows/framework/wiki/transitions) can connect any two [States](https://github.com/Stateflows/framework/wiki/states), regardless of their nesting scope and relation (except for States located in orthogonal [Regions](https://github.com/Stateflows/framework/wiki/regions)).
-
-### Scheduling
-
-[Transitions](https://github.com/Stateflows/framework/wiki/transitions) can be triggered by Time Events, which are automaticaly dispatched by Stateflows.
-
-### Event deferral
-
-Any [State](https://github.com/Stateflows/framework/wiki/states) can declare to defer an Event of specific type; if such Event will be sent to State Machine instance when given State is active, Event will be stored for future use - and dispatched immediatelly when it will no longer be deferred by any active State.
-
-### Exceptions handling
-
-Any Exception thrown by State Machine code is sent to it as an Event and can trigger any [Transition](https://github.com/Stateflows/framework/wiki/transitions).
-
-### Behavior embedding
-
-State Machine can embed other Behaviors in its structure, delegating long-running tasks to Actions and Acitivities to be executed outside State Machine instance.
-
-### Observability
-
-Developer can register a class that implements [`IStateMachineObserver`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/IStateMachineObserver.cs) or [`IStateMachineInterceptor`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/IStateMachineInterceptor.cs) interface in order to observe the internal flow of State Machine as well as to influence it.
-
-### Versioning
-
-State Machine definition can be versioned, adding new version does not influence instances which are already running.
-
-### Redefinition
-
-State Machine definition can be reused and extended by other State Machine.
-
-# Definition
-Let's consider simple example of State Machine that represents generic business object called 'Document'. It has:
-* two states, 'New' and 'Confirmed',
-* one transition that changes state from 'New' to 'Confirmed', triggered by event 'Confirm'.
-
-This is how it looks in UML:
 ```mermaid
 stateDiagram-v2
-
-[*] --> New
-New --> Confirmed : Confirm
+    [*] --> New
+    New --> Confirmed : Confirm
 ```
-Equivalent Stateflows notation of State Machine can be done directly in `Program.cs` file:
+
+The Stateflows model uses named or typed states, transitions, and pseudostates. Composite states provide hierarchy; orthogonal regions allow multiple active state configurations. See the UML 2.5.1 [State Machines](https://www.omg.org/spec/UML/2.5.1/PDF) specification for notation semantics.
+
+## Define and register a State Machine
+
+Typed runtime states and transitions can inject application services, `IStateMachineContext`, and common behavior/execution contexts. State callbacks supply `IStateContext`; transition guards/effects supply `ITransitionContext` instead. Shared base states and interface-based event handlers avoid repeated lifecycle lambdas and duplicated effect logic. See [Dependency Injection](https://github.com/Stateflows/framework/wiki/dependency-injection#state-machine-contexts) for exact availability, reuse examples, and lifetime rules.
+
+This lambda definition has an initial `New` state and a transition triggered by `Confirm`:
 
 ```csharp
 using Stateflows;
 using Stateflows.StateMachines;
 
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services
-    .AddStateflows(b => b
-        .AddStateMachine("Document", b => b
-            .AddInitialState("New", b => b
-                .AddTransition<Confirm>("Confirmed")
-            )
-            .AddState("Confirmed")
-        )
-    );
+public sealed record Confirm;
 ```
-Above example State Machine directly in `Program.cs` file - it is the simplest way to define it. Yet, for most scenarions it is recommended to define State Machines as separate classes:
+
+In the application's startup code:
+
+```csharp
+builder.Services.AddStateflows(stateflows => stateflows
+    .AddStateMachines(machines => machines
+    .AddStateMachine("Document", machine => machine
+        .AddInitialState("New", state => state
+            .AddTransition<Confirm>("Confirmed"))
+        .AddState("Confirmed"))));
+```
+
+For reusable definitions, implement `IStateMachine` and register the type:
 
 ```csharp
 using Stateflows.StateMachines;
 
-namespace Example
+public sealed class Document : IStateMachine
 {
-    public class Document : IStateMachine
-    {
-        public void Build(IStateMachineBuilder builder) => builder
-            .AddInitialState("New", b => b
-                .AddTransition<Confirm>("Confirmed")
-            )
-            .AddState("Confirmed");
-    }
+    public static void Build(IStateMachineBuilder machine) => machine
+        .AddInitialState("New", state => state
+            .AddTransition<Confirm>("Confirmed"))
+        .AddState("Confirmed");
 }
 ```
 
-...and then register it in `Program.cs` file:
+Register the type in the application's startup code:
 
 ```csharp
-using Stateflows;
-using Example;
-
-var builder = WebApplication.CreateBuilder(args);
-
-builder.Services
-    .AddStateflows(b => b
-        .AddStateMachine<Document>()
-    );
+builder.Services.AddStateflows(stateflows => stateflows
+    .AddStateMachines(machines => machines
+        .AddStateMachine<Document>("Document")));
 ```
 
-Type-based definition presented above requires class that implements interface [`IStateMachine`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows/StateMachines/Interfaces/Model/IStateMachine.cs).
+Stateflows uses nested fluent builders to define transitions on states, substates inside composite states, and regions inside orthogonal states. Lambda definitions use names; typed overloads can refer to model-element classes.
 
-## Notation structure
-Stateflows heavily uses so-called _lambda builder pattern_ to model nested structures. General idea is to have a lambda with fluent interface builder per nesting level.
+## State Machine capabilities
+
+| Need | Model element or guide |
+|---|---|
+| Represent stable configurations and hierarchy | [States](https://github.com/Stateflows/framework/wiki/state-machine-states), [Composite States](https://github.com/Stateflows/framework/wiki/state-machine-composite-state), [Orthogonal States](https://github.com/Stateflows/framework/wiki/state-machine-orthogonal-state), and [Regions](https://github.com/Stateflows/framework/wiki/state-machine-regions) |
+| React to an event and change configuration | [Transitions](https://github.com/Stateflows/framework/wiki/state-machine-transitions) |
+| Continue internal behavior without changing the active state | [Internal Transition](https://github.com/Stateflows/framework/wiki/state-machine-internal-transition) |
+| Perform automatic startup or completion steps | [Default Transition](https://github.com/Stateflows/framework/wiki/state-machine-default-transition) |
+| Branch or synchronize paths | [Choice](https://github.com/Stateflows/framework/wiki/state-machine-choice), [Junction](https://github.com/Stateflows/framework/wiki/state-machine-junction), [Fork](https://github.com/Stateflows/framework/wiki/state-machine-fork), and [Join](https://github.com/Stateflows/framework/wiki/state-machine-join) |
+| Restore a prior active configuration | [History Pseudostate](https://github.com/Stateflows/framework/wiki/state-machine-history) |
+| Delay handling an event while a state is active | [In-State Event Deferrals](https://github.com/Stateflows/framework/wiki/state-machine-deferring-events) |
+| Keep implementation data on a behavior or active state | [Behavior Values and State-Scoped Values](https://github.com/Stateflows/framework/wiki/behavior-values) |
+| Embed collaborating behaviors | [Behavioral Groups](https://github.com/Stateflows/framework/wiki/behavioral-groups) |
+| Schedule model-triggered events | [Scheduling](https://github.com/Stateflows/framework/wiki/scheduling) |
+
+Transition guards decide whether a candidate transition is enabled; effects run during the transition. See [transition evaluation](https://github.com/Stateflows/framework/wiki/state-machine-evaluation-of-transitions) for selection order and [transitions](https://github.com/Stateflows/framework/wiki/state-machine-transitions#logic) for guard/effect definitions.
+
+## Event deferral
+
+States can defer configured event types while active. A deferred event is retained for later processing and retried when it is no longer deferred by active states. Deferrals can be conditional; see [In-State Event Deferrals](https://github.com/Stateflows/framework/wiki/state-machine-deferring-events) for scope and restrictions.
+
+## Exception Handling
+
+Exceptions thrown by State Machine behavior code are first passed to registered `IStateMachineExceptionHandler` hooks. If a handler returns `true`, the exception is acknowledged and is not automatically sent back as an event. If all handlers return `false` (or none are registered), Stateflows sends the exception to the same State Machine as a new event, carrying the original event headers. This is a separate, asynchronous delivery; it does not recover the operation that threw, which still fails.
+
+A transition can handle the exception event:
+
 ```csharp
-    // not actual method names ;-)
-    .AddContainer(b => b // 'b' stands for 'builder'
-        .AddItem(b => b // next level of structure - next lambda builder
-            .AddSubitem()
-        )
-        .AddItem() // lambda builders are often optional in Stateflows
-    )
+.AddState("Processing", state => state
+    .AddTransition<InvalidOperationException>("Failed", transition =>
+        transition.AddEffect(async context =>
+            await errorLog.RecordAsync(
+                context.Event, context.CancellationToken))))
+.AddState("Failed");
 ```
-Such approach is used to define Transitions within States, States within Composite States etc.
 
-# Interacting with State Machines
+Exception-triggered transitions match the declared exception type and its derived types. For example, a transition triggered by `IOException` also matches `FileNotFoundException`. This matching behavior is specific to exception triggers; do not assume it applies to ordinary event triggers. See [Observability](https://github.com/Stateflows/framework/wiki/observability#exception-handlers) and [Exception Triggers](https://github.com/Stateflows/framework/wiki/state-machine-transitions#exception-triggers).
 
-State Machine Behavior can be interacted with by sending [Events](https://github.com/Stateflows/framework/wiki/events) to it. In order to do that, Behavior handle must be located using [`IStateMachineLocator`](https://github.com/Stateflows/framework/blob/main/Core/Stateflows.Common/StateMachines/Interfaces/IStateMachineLocator.cs):
+## Interacting with State Machines
+
+Locate a State Machine by its class name and string instance ID using `IStateMachineLocator`, then send events through the behavior handle:
 
 ```csharp
 using Stateflows;
 using Stateflows.StateMachines;
 
-namespace Example
+public sealed class DocumentService(IStateMachineLocator locator)
 {
-    public class DocumentService(IStateMachineLocator locator) // IStateMachineLocator is available via Dependency Injection
+    public async Task ConfirmAsync(string documentId)
     {
-        public Task ConfirmAsync(int documentId)
+        if (!locator.TryLocateStateMachine(
+                new StateMachineId("Document", documentId),
+                out var document))
         {
-            if (locator.TryLocateStateMachine(new StateMachineId("Document", documentId.ToString()), out var document))
-            {
-                await document.SendAsync(new Confirm());
-            }
+            throw new InvalidOperationException(
+                $"Document '{documentId}' could not be located.");
         }
+
+        await document.SendAsync(new Confirm());
     }
 }
 ```
+
+The located handle implements `IStateMachineBehavior`. In addition to the common `IBehavior` messaging and lifecycle operations, it provides State Machine-specific status queries and watches:
+
+| Method | Result | Purpose |
+|---|---|---|
+| `GetStatusAsync(headers)` | `Task<RequestResult<StateMachineInfo>>` | Query lifecycle status, expected events, and the current state configuration. Headers are optional. |
+| `WatchStatusAsync(Action<StateMachineInfo>)` | `Task<IWatcher>` | Watch published State Machine status notifications. |
+
+### Query the current state configuration
+
+`StateMachineInfo` extends `BehaviorInfo` with a typed `StateMachineId` and `CurrentStates`, an `IReadOnlyTree<string>` of the current state configuration. A tree, rather than a single state name, represents nesting and simultaneously active orthogonal regions. The inherited `BehaviorStatus` and `ExpectedEvents` describe lifecycle status and expected event names.
+
+```csharp
+using Stateflows.Common;
+
+var result = await document.GetStatusAsync();
+if (result.Status != EventStatus.Consumed || result.Response is null)
+{
+    throw new InvalidOperationException(
+        $"Could not query the Document: {result.Status}.");
+}
+
+var info = result.Response;
+Console.WriteLine(info.BehaviorStatus);
+foreach (var state in info.CurrentStates.GetAllNodes())
+{
+    Console.WriteLine(state.Value);
+}
+```
+
+These examples use the `document` handle located above. Keep it typed as `IStateMachineBehavior`: calling `GetStatusAsync` through `IBehavior` instead requests the general `BehaviorInfo`, without the State Machine-specific return contract.
+
+### Watch state configuration changes
+
+```csharp
+await using var watcher = await document.WatchStatusAsync(
+    (StateMachineInfo info) =>
+    {
+        Console.WriteLine(info.BehaviorStatus);
+        foreach (var state in info.CurrentStates.GetAllNodes())
+        {
+            Console.WriteLine(state.Value);
+        }
+    });
+
+await document.SendAsync(new Confirm());
+```
+
+The explicitly typed callback selects the State Machine-specific overload rather than the inherited `BehaviorInfo` overload. Notifications report status/configuration snapshots when the engine reports a state change; they are not a callback for every guard, effect, or processed event. Use [Observability](https://github.com/Stateflows/framework/wiki/observability) for internal execution hooks.
+
+The returned `IWatcher` is a volatile client subscription: keep it and the behavior handle alive while watching, and dispose the watcher when finished. It is not a durable behavior-to-behavior subscription.
+
+### Common Behavior operations
+
+The handle also supports `SendAsync`, `RequestAsync`, general notification watches, `ResetAsync`, and `FinalizeAsync`. Inspect the returned event status and request response rather than assuming that an event was consumed. See [Messaging Patterns](https://github.com/Stateflows/framework/wiki/messaging-patterns) for delivery, request/response, and subscription semantics.
+
+State Machine definitions can be reused and versioned; see [Definition reuse and versions](https://github.com/Stateflows/framework/wiki/behaviors#definition-reuse-and-versions) for registration and deployment implications. State Machine observers, interceptors, exception handlers, and visitors are described in [Observability](https://github.com/Stateflows/framework/wiki/observability).
