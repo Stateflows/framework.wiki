@@ -60,6 +60,5 @@ Install only the packages required by the application:
 | Package | Use |
 |---|---|
 | [Stateflows.Testing](https://www.nuget.org/packages/Stateflows.Testing) | Test Stateflows behaviors and their parts. |
-| [Stateflows.Storage.EntityFrameworkCore](https://www.nuget.org/packages/Stateflows.Storage.EntityFrameworkCore) | EF Core persistence integration; see the [project source](https://github.com/Stateflows/framework/tree/main/Storage/Stateflows.Storage.EntityFrameworkCore). |
 
 Other optional integrations are listed in [Extensions](https://github.com/Stateflows/framework/wiki/extensions). HTTP APIs are provided by the [Minimal APIs extension](https://github.com/Stateflows/framework/wiki/extension-minimal-apis); no separate legacy HTTP transport packages are listed here.
