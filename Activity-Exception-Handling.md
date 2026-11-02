@@ -79,6 +79,8 @@ Handlers added to a node are executable graph elements created by the fluent `Ad
 
 ## Graph handlers and runtime exception handlers
 
+During Orleans [Activity streaming](https://github.com/Stateflows/framework/wiki/activity-streaming#failures-cancellation-and-reset), graph handlers preserve the failing invocation's provenance and can emit recovery tokens through the usual graph machinery. Unhandled streamed failures are logged and publish immediate `ActivityStreamFailure` notifications with the Behavior ID, triggering event ID/name, and exception types. The failed invocation is isolated from unrelated admitted work, but already-applied live values and external effects are not rolled back.
+
 These two APIs have different purposes:
 
 | API | Role | Does it recover the Activity execution? |

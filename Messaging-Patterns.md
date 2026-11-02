@@ -27,6 +27,10 @@ await using var watcher = await behavior.WatchAsync<OrderStatusChanged>(
 
 `SendAsync` is fire-and-forget with respect to a request/response exchange; the returned task/result still reports the send operation. `RequestAsync` is appropriate when the caller needs a correlated response. A client `WatchAsync` is **volatile**: it exists only while the watch and its Behavior handle remain alive, and disposing the watcher stops it. `replayNotificationsSince` can request replay of notifications published after a timestamp, but does not turn a watch into a durable subscription.
 
+For an ordinary Activity, a send still waits for its run-to-completion processing, despite not expecting a response event. Orleans [Activity streaming](https://github.com/Stateflows/framework/wiki/activity-streaming) adds an explicit admission-only operation: `activity.StreamInputAsync(...)` returns `Accepted` before its network work necessarily finishes. During streaming, a regular send waits for its transactional part, not unrelated streamed work or mixed descendants handed off to the stream. Token-input requests are rejected while a stream is active; use sends and output watches/queries.
+
+`activity.CheckpointAsync()` sends the dedicated `ActivityCheckpoint` event and returns after the snapshot commits. It is not a progress query or completion notification. See [Activity Checkpoints](https://github.com/Stateflows/framework/wiki/activity-checkpoints).
+
 ## Behavior to Behavior
 
 Use `IBehaviorContext` **inside a Behavior execution context**. For example, an `IBehaviorActionContext` exposes the current Behavior context through its `Behavior` property. That `IBehaviorContext` provides `Send`, `Publish`, `SubscribeAsync`, and `UnsubscribeAsync`; it is not the external `IBehavior` handle and does not expose the client's request/response API.
@@ -112,3 +116,5 @@ await behavior.SendAsync(
 ```
 
 `NoForwarding` and `NoTracing` can also be set on the *incoming event* sent with `IBehavior.SendAsync`, or supplied in that call's headers. Forwarding concerns apply only to State Machine embedding; `NoTracing` is honored by the OpenTelemetry extension when processing the event. These controls are independent: for example, retaining a notification does not make its watchers durable, and `ImmediatePublish` does not make a publication persistent.
+
+In a streaming Activity, streamed and mixed firings publish immediately **without** an `ImmediatePublish` header. Pure transactional firings retain successful-call outbox ownership and discard deferred publications on failure, unless immediate publication is explicitly requested. A regular publication commit does not checkpoint the busy network's values and marking; a streamed publication can be observed before that network state becomes durable.

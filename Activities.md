@@ -54,7 +54,38 @@ Typed runtime elements can inject application services, `IActivityContext`, and 
 
 ## How execution works
 
+Declare supported boundary types with `AddInputPin<TToken>` and `AddOutputPin<TToken>`.
+Input pin flows use `pin.AddFlow(target)` without repeating the token type; producers
+target `OutputPin<TToken>`. Each type has a distinct pin at the root or inside a
+structured, iterative, or parallel scope. Pin-only inputs reject the entire unsupported
+token batch before initialization or streaming admission. `ICurrentNodeContext`
+exposes scoped `InputPins` and `OutputPins` metadata. The deprecated `AddInput`,
+`AddOutput`, and `OutputNode` paths remain permissive for migration.
+See [Input Pins](https://github.com/Stateflows/framework/wiki/activity-input-node)
+and [Output Pins](https://github.com/Stateflows/framework/wiki/activity-output-node).
+
 Initialization executes Initial nodes and follows enabled flows. Nodes activate according to their incoming flows, node options, and event triggers. Action nodes receive routed tokens, execute, and may output new tokens. A Final Node terminates the current Activity execution. Activities that should remain reactive can instead leave event-accepting nodes active.
+
+Ordinary event delivery is run-to-completion: the caller waits while the event's enabled data-flow work executes until there is nothing more to process. Waiting for a future event or missing token is not executing work, so an initialized Activity can remain reactive between calls.
+
+### Streaming on Orleans
+
+An Activity can also process a live stream while accepting further token batches and regular steering events. Send input with `StreamInputAsync` to start or join this mode; no graph-wide opt-in is required:
+
+```csharp
+var admission = await activity.StreamInputAsync(input => input.Add(workItem));
+if (admission.Status != EventStatus.Accepted)
+    throw new InvalidOperationException($"Admission failed: {admission.Status}.");
+
+// Persist a firing-boundary snapshot without sending application input.
+var checkpoint = await activity.CheckpointAsync();
+if (checkpoint.Status != EventStatus.Consumed)
+    throw new InvalidOperationException($"Checkpoint failed: {checkpoint.Status}.");
+```
+
+This is an **Orleans-only Stateflows extension**, not a change to the default execution mode or an additional UML node type. Both modes share one behavior instance and network. Regular transactions remain ordered and nonoverlapping, but a regular call can hand mixed-token descendants to streaming rather than waiting for them. Values are shared live state without rollback during the streaming busy period; values and marking are saved at natural quiescence or an explicit checkpoint. `Accepted` is volatile admission, not completion or durability.
+
+Read [Activity Streaming](https://github.com/Stateflows/framework/wiki/activity-streaming) before relying on its concurrency, publication, cancellation, and failure guarantees. [Activity Checkpoints](https://github.com/Stateflows/framework/wiki/activity-checkpoints) explains barriers and restart behavior.
 
 Control flow carries execution only. Object flow carries typed values. An object-flow guard can filter each token and a transformation can convert it while traversing that edge. See [Flows](https://github.com/Stateflows/framework/wiki/activity-flows), [Control Flow](https://github.com/Stateflows/framework/wiki/activity-control-flow), [Data Flow](https://github.com/Stateflows/framework/wiki/activity-data-flow), and [Tokens](https://github.com/Stateflows/framework/wiki/activity-tokens).
 
@@ -109,6 +140,8 @@ The located handle implements `IActivityBehavior`, which extends `IBehavior` and
 | `WatchStatusAsync(Action<ActivityInfo>)` | `Task<IWatcher>` | Watch published Activity status notifications. |
 | `SendInputAsync(tokensAction, headers)` | `Task<RequestResult<TokensOutput>>` | Build an input batch containing one or more token types, with optional headers. |
 | `SendInputAsync<TToken>(params TToken[] tokens)` | `Task<RequestResult<TokensOutput>>` | Submit a batch of one token type. |
+| `StreamInputAsync(tokensAction, headers)` | `Task<SendResult>` | Orleans-only nonblocking token admission. `Accepted` does not mean completed or durable. |
+| `CheckpointAsync(headers)` | `Task<SendResult>` | Orleans-only standalone checkpoint; `Consumed` means the snapshot committed. Does not implicitly initialize the Activity. |
 | `GetOutputAsync()` | `Task<RequestResult<TokensOutput>>` | Query the Activity's accumulated output tokens. |
 | `GetOutputAsync<TToken>()` | `Task<RequestResult<TokensOutput<TToken>>>` | Query accumulated output assignable to a token type. |
 | `WatchOutputAsync(Action<ITokensOutput>)` | `Task<IWatcher>` | Watch newly published output batches of all token types. |
@@ -172,6 +205,8 @@ var result = await activity.SendInputAsync(input => input
 `ITokensInput.Add<TToken>` adds one token; `AddRange<TToken>` adds several. The builder overload also accepts an optional header dictionary. The generic `params` overload has no headers parameter.
 
 Input may initialize an Activity or activate its Input Node in an already-running graph. Do not treat `SendInputAsync` as waiting for eventual completion of an interactive Activity: output can be empty, or a request may produce no token response during initialization. Check both `Status` and `Response`; use output watches or later output queries for results produced by subsequent events.
+
+While an Orleans stream is active, regular token requests (`SendInputAsync`/`RequestAsync` with token input) are rejected. Use `StreamInputAsync` for admission, or `SendAsync(new TokensInput().Add(...))` for a regular transactional send; consume results through watches or output queries. A regular send can return after its work is handed off to streamed descendants, so its return is not an eventual-output guarantee.
 
 ### Query collected output
 

@@ -50,6 +50,20 @@ Values are serialized as part of the Behavior's context, so store values support
 
 Behavior-wide Values remain available as the Behavior moves between States and are not automatically cleared on State exit. They are part of the Behavior context; their durability across process restarts depends on the runtime's context persistence configuration. A State Machine's internal reset clears its execution-state context, not necessarily its separate Behavior-wide Values collection; explicitly remove or clear values when the model requires that behavior.
 
+## Activity streaming values
+
+During an Orleans [Activity streaming](https://github.com/Stateflows/framework/wiki/activity-streaming) busy period, transactional, mixed, and streamed branches use the same live `Behavior.Values` collection. All branches may read and write it. Individual operations are synchronized; several operations across keys or separated by `await` are not an isolated transaction.
+
+Use `UpdateAsync` for a single-key read-modify-write instead of separate read/set operations. A value captured in a local variable, or injected as a plain `T`, is still a snapshot; other branches do not update that local automatically.
+
+Already-applied value changes remain visible even if a regular event fails while streaming is live. The engine does not roll those changes back. Values and network marking become durable together only at natural quiescence or an [Activity checkpoint](https://github.com/Stateflows/framework/wiki/activity-checkpoints), not merely because a regular event or publication committed.
+
+After natural quiescence ends the streaming busy period, later ordinary Activity calls return to ordinary successful-call commit and failed-call rollback semantics. Activity reset clears its global values and marking. A reset with a `Checkpoint` header drains active firing bodies to a barrier and discards their ready successors.
+
+Mutations through a cancelled Activity scope are ignored, including `SetAsync`, updates, removals, and clears. Values written before cancellation remain visible to the finalizer. This fences late engine writes; it does not stop external effects performed by non-cooperative application code.
+
+Treat streaming values as live configuration/coordination data, not an atomic durable business ledger. Report durable business completion through an application-owned contract or storage operation.
+
 ## State-scoped Values
 
 In a State action, use `context.State.Values` to keep data with that State rather than the whole State Machine:

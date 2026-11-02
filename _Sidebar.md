@@ -37,6 +37,8 @@ Concepts<br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [Internal Transition](https://github.com/Stateflows/framework/wiki/state-machine-internal-transition)<br/>
 &nbsp;&nbsp; [Activities](https://github.com/Stateflows/framework/wiki/activities)<br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Concepts<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [Streaming](https://github.com/Stateflows/framework/wiki/activity-streaming)<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [Checkpoints and Recovery](https://github.com/Stateflows/framework/wiki/activity-checkpoints)<br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [Exception Handling](https://github.com/Stateflows/framework/wiki/activity-exception-handling)<br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [Implicit Fork and Join](https://github.com/Stateflows/framework/wiki/activity-implicit-fork-and-join)<br/>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [Tokens](https://github.com/Stateflows/framework/wiki/activity-tokens)<br/>

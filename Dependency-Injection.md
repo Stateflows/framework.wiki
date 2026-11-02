@@ -35,7 +35,7 @@ The common interfaces are in `Stateflows.Common`:
 | Injectable service | Meaning |
 |---|---|
 | `IBehaviorContext` | The currently executing Behavior: identity, Values, messaging, subscriptions, and associated Entity operations. |
-| `IExecutionContext` | The current trigger, trigger ID, event headers, and cancellation token. |
+| `IExecutionContext` | The invocation's execution mode, optional trigger/trigger ID/event headers, and cancellation token. |
 | `IParentBehaviorContext` | Messaging and Entity operations directed at the immediate containing Behavior, when one exists. |
 | `IOwnerBehaviorContext` | Messaging and Entity operations directed at the behavioral-group owner, when one exists. |
 
@@ -44,6 +44,30 @@ These are execution-dependent services, not arbitrary services that can be resol
 If a context is unavailable, its factory throws `InvalidOperationException` with a message such as `No service for type '...' is available in this context.` Registering all behavior families does not make all their contexts available everywhere. A nullable constructor parameter does not bypass this throwing factory.
 
 Inject parent/owner contexts directly when embedding is a requirement of the element. If the element must also work as a standalone Behavior, use the execution callback's `TryGetParentBehaviorContext` / `TryGetOwnerBehaviorContext` methods and handle absence deliberately. See [Behavioral Groups](https://github.com/Stateflows/framework/wiki/behavioral-groups#parent-and-owner).
+
+### Execution mode and optional event metadata
+
+`IExecutionContext.ExecutionMode` is `ExecutionMode.Transactional` for regular event-owned invocations and `ExecutionMode.Streamed` for streamed or mixed Activity firings. It describes **this invocation**, not whether the Activity as a whole has a live stream.
+
+`ExecutionTrigger` (`object?`), `ExecutionTriggerId` (`Guid?`), and `Headers` (`IDictionary<string, EventHeader>?`) are nullable. Streamed/mixed firings expose null for all three: their accepted tokens can come from multiple inputs, so no arbitrary batch or enabling event is presented as their single cause. This also applies to checkpoint-resumed streamed work. Pure transactional branches and actual accept-event/time-event sources retain their event metadata during a live stream.
+
+```csharp
+using Stateflows.Common;
+
+public sealed class ExecutionReporter(IExecutionContext execution)
+{
+    public string Describe()
+        => execution.ExecutionMode == ExecutionMode.Streamed
+            ? "Token-enabled streamed execution"
+            : execution.ExecutionTrigger is { } trigger
+                ? $"Event execution: {trigger.GetType().Name} ({execution.ExecutionTriggerId})"
+                : "Execution without event metadata";
+}
+```
+
+A trigger ID is an optional event **delivery** ID, not a firing ID. There is no synthetic `TokensInput` trigger and no full source-event lineage. Use Activity input-token APIs for the firing's data, and the typed event context's `Event`/`EventId` for an actual incoming event. Check nullable metadata before accessing it; mode is not a substitute for null handling in reusable code. `CancellationToken` remains non-nullable.
+
+Concurrent invocations keep independently scoped metadata; a later admission does not change an already-running node's trigger. See [Activity Streaming](https://github.com/Stateflows/framework/wiki/activity-streaming#execution-context-and-event-metadata).
 
 ## State Machine contexts
 

@@ -1,6 +1,6 @@
 # ASP.NET Core Minimal APIs
 
-`Stateflows.Extensions.MinimalAPIs` maps the events accepted by registered Stateflows behaviors to ASP.NET Core Minimal API endpoints. It also maps behavior discovery and lifecycle endpoints, Entity field and projection endpoints, and custom endpoints declared in behavior definitions.
+`Stateflows.Extensions.MinimalAPIs` maps the events accepted by registered Stateflows behaviors to ASP.NET Core Minimal API endpoints. It also maps behavior discovery and lifecycle endpoints, typed Activity input/output pins, Entity field and projection endpoints, and custom endpoints declared in behavior definitions.
 
 ## Map and configure the API
 
@@ -88,9 +88,93 @@ For a non-empty CLR event, the JSON request body has this shape:
 | `implicitInitialization` | `true` | On instance-addressed routes, allow implicit behavior initialization while handling the event. Set `false` to suppress it. Default-instance event routes always allow implicit initialization and do not expose this parameter. |
 | `stream` | `false` | Keep the response open as SSE and stream requested notifications while the event is processed. |
 
-Event and request responses are JSON envelopes containing the event `Status` and `StatusText`; they include `EventValidation` when invalid, a request `Response` when present, and optional `Notifications`, `Links`, and `Metadata`. HTTP status codes reflect the Stateflows event status: consumed/duplicated `200`, initialized `201`, deferred/forwarded `202`, invalid `400`, not initialized/rejected/not consumed `409`, undelivered `404`, overloaded `503`, and failed `500`. A behavior that cannot be located returns `404`.
+Event and request responses are JSON envelopes containing the event `Status` and `StatusText`; they include `EventValidation` when invalid, a request `Response` when present, and optional `Notifications`, `Links`, and `Metadata`. HTTP status codes reflect the Stateflows event status: consumed/duplicated `200`, initialized `201`, accepted/deferred/forwarded `202`, invalid `400`, not initialized/rejected/not consumed `409`, undelivered `404`, overloaded `503`, and failed `500`. A behavior that cannot be located returns `404`.
+
+### Notification delivery completion
+
+For CLR and structural event/request endpoints, `requestedNotifications` (including names added by `[NotificationWatch<TNotification>]`) establishes a watch before dispatch. After event processing and publication commit, the endpoint waits for the watch callbacks before taking the JSON response's notification snapshot. With `stream=true`, callbacks write complete SSE frames in order and await each write/flush attempt. A callback merely being scheduled or an observer acknowledging dispatch is not sufficient.
+
+This is **best-effort delivery, without retries**. Callback/write failures are logged; they do not roll back an already committed event. An SSE flush confirms only the server-side write attempt, not that the remote application received or processed the notification. Disconnecting cancels HTTP waiting and removes its watch. Notifications produced later by independently running streamed Activity work are not part of an ordinary event's completion barrier.
+
+The barrier is outside the publisher transaction, so watch callbacks can send events back to the publisher. Independent watches and durable behavior subscriptions remain asynchronous. Programmatic clients can explicitly call `await watcher.WaitForDeliveryAsync()` after a send/request; do not await it inside that watch's callback or from behavior processing that its delivery depends on. Custom watcher implementations must implement this barrier for use by these endpoints.
 
 Events carrying `[Authorize]` metadata are authorized by the mapped endpoint. Configure ASP.NET Core authentication and authorization services in the host, and use event metadata or endpoint conventions to apply the intended access policy.
+
+## Activity input and output pins
+
+Each root `AddInputPin<TToken>` and `AddOutputPin<TToken>` declaration contributes its own endpoint:
+
+| Method and route | Purpose |
+|---|---|
+| `POST {prefix}/activities/{name}/{instance}/input/{tokenType}` | Inject a typed batch into the Activity's input boundary. |
+| `GET {prefix}/activities/{name}/{instance}/output/{tokenType}` | Wait for the next typed output notification, or stream future output notifications over SSE. |
+
+`tokenType` uses the short event/type name converted to camel case; for example, `int` maps to `int32`, `string` to `string`, and `Order` to `order`. Only the newest registered Activity definition contributes pin routes. Nested/embedded Activity pins are not separate public endpoints. Deprecated untyped `AddInput`/`AddOutput` declarations do not contribute per-type routes. A default instance also gets routes without `{instance}`.
+
+For example:
+
+```csharp
+.AddActivity("Orders", activity => activity
+    .AddInputPin<Order>(pin => pin.AddFlow("Process"))
+    .AddAction("Process", async context =>
+    {
+        var orders = context.GetTokensOfType<Order>();
+        foreach (var order in orders)
+            context.Output(await ProcessAsync(order));
+    }, node => node.AddFlow<OrderResult, OutputPin<OrderResult>>())
+    .AddOutputPin<OrderResult>())
+```
+
+The input request is a batch of **payloads**, not token-holder envelopes:
+
+```http
+POST /stateflows/activities/Orders/customer-123/input/order?sendAsStream=true
+Content-Type: application/json
+
+{"tokens":[{"orderId":"A-123"},{"orderId":"A-124"}]}
+```
+
+| Input query parameter | Default | Meaning |
+|---|---:|---|
+| `implicitInitialization` | `true` | Allow implicit initialization. Set `false` to reject input to an uninitialized instance. Also available on default-instance pin routes. |
+| `sendAsStream` | `false` | Send `TokensInput<TToken>` with the Activity `Stream` header instead of ordinary transactional input. |
+
+Ordinary input uses a **send**, not a token-input request, and returns the standard event-result envelope after processing. Outputs are obtained independently from the output endpoint. With `sendAsStream=true`, Orleans returns `202 Accepted` after volatile admission, without waiting for network completion or issuing a status query behind ongoing transactional work. The response includes the behavior ID; it does not contain output tokens or imply checkpoint durability. Admission errors retain their normal HTTP status. A runtime without Activity streaming support rejects the stream header. See [Activity Streaming](https://github.com/Stateflows/framework/wiki/activity-streaming) for execution, checkpoint, and cancellation guarantees.
+
+An output endpoint watches **`TokensOutput<TToken>` notifications**, not raw `TToken` notifications and not stored Activity output. With `stream=false` (the default), it waits for the next matching notification and returns `200` with a payload batch:
+
+```json
+{"tokens":[{"orderId":"A-123","success":true}]}
+```
+
+With `stream=true`, it responds with `Content-Type: text/event-stream` and emits matching notification envelopes:
+
+```text
+event: <TokensOutput<OrderResult> notification name>
+data: {"name":"...","payload":{"tokens":[{"payload":{"orderId":"A-123","success":true}}]},"...":"other envelope fields"}
+
+```
+
+The `event` value is the framework notification name. Each `data` value is the serialized notification envelope; payloads are under `payload.tokens[].payload`. One notification can contain multiple tokens. Only the requested type's output notifications are watched, including compatible runtime subtypes. Neither output mode queries or replays the Activity's stored output. Establish the SSE watch before sending input if its output must be observed; watching does not initialize or execute the Activity, and no output means a one-shot request remains pending until canceled.
+
+**The two options are intentionally different:** `sendAsStream` selects the Activity execution mode on an input POST; `stream` selects SSE transport on an output GET. SSE can observe ordinary transactional output as well as streamed output.
+
+Disconnecting/canceling an output request disposes its notification watch. This does not cancel Activity execution. SSE uses a bounded 128-notification buffer so HTTP writes do not block the publisher; a consumer that exceeds the buffer is disconnected and the error is logged. There is no durable delivery, reconnect replay, or SSE event-ID cursor on these pin endpoints.
+
+`[NoApiMapping]` on a token type suppresses its input and output routes. `[Authorize]` metadata on the **token type** is evaluated for both directions. Endpoint configuration uses `ConfigureEventEndpoint<TokensInput<TToken>>` for input and `ConfigureEventEndpoint<TokensOutput<TToken>>` for output; standard/default-instance configuration and handler conventions apply normally:
+
+```csharp
+app.MapStateflowsMinimalAPIsEndpoints(api => api
+    .ConfigureActivities(activities => activities
+        .ConfigureActivity("Orders", activity => activity
+            .ConfigureStandardInstances(instances => instances
+                .ConfigureEventEndpoint<TokensInput<Order>>(endpoint =>
+                    endpoint.ConfigureHandler(handler => handler.RequireAuthorization()))
+                .ConfigureEventEndpoint<TokensOutput<OrderResult>>(endpoint =>
+                    endpoint.UpdateRoute(_ => "/orders/{instance}/results"))))));
+```
+
+Two different token types with colliding shortened routes fail endpoint mapping explicitly. Give one a distinct route using its corresponding `ConfigureEventEndpoint` configuration.
 
 ## Structural events
 

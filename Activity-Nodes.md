@@ -31,4 +31,11 @@ Action nodes can also be defined as classes implementing `IActionNode`. Such act
 
 Nodes are uniquely identified within their containing Activity scope. Nested nodes belong to their structured Activity, not to the containing graph's top-level namespace. Node defaults and how they affect activation and token reuse are described in [Implicit Fork and Join](https://github.com/Stateflows/framework/wiki/activity-implicit-fork-and-join).
 
+Typed boundaries use `AddInputPin<TToken>` and `AddOutputPin<TToken>`. Each declared
+type is a distinct boundary node, represented by `NodeType.Input` or `NodeType.Output`.
+Their `IPinContext` metadata exposes `TokenType`, name, parent, and connected flows.
+Containing node contexts expose scoped `InputPins` and `OutputPins` collections.
+`OutputPin<TToken>` is the preferred typed flow target. Legacy untyped boundary
+builders and `OutputNode` are deprecated; see the Input and Output pages for migration.
+
 Executable nodes and structured Activity nodes can also register exception handlers. See [Activity Exception Handling](https://github.com/Stateflows/framework/wiki/activity-exception-handling) for exception routing, matching, and examples.

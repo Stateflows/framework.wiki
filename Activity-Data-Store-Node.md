@@ -15,6 +15,8 @@ Mermaid approximation: this diagram shows the model's routing, not a complete UM
 
 ## Definition
 
+During an Orleans [streaming busy period](https://github.com/Stateflows/framework/wiki/activity-streaming#token-provenance-and-transaction-handoff), a Data Store converts transactional arrivals to streamed provenance. Routing into it is therefore a handoff: the regular caller does not wait for later consumers of retained data to finish. Retained marking is durable only after natural quiescence or a successful [checkpoint](https://github.com/Stateflows/framework/wiki/activity-checkpoints), not just because the input was admitted or a regular event returned.
+
 ```csharp
 .AddInitial(initial => initial.AddControlFlow("ReadMeasurement"))
 .AddAction(

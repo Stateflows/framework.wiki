@@ -26,4 +26,8 @@ Register the corresponding node with `AddTimeEventAction<TTimeEvent>`:
 .AddFinal()
 ```
 
-The time event is associated with an active Activity node, not a periodic scan of arbitrary nodes. Give the node an outgoing flow when the Activity should continue after the timeout. The runtime hosting the behavior is responsible for delivering scheduled time events; Orleans hosting uses Orleans reminders. See [Accept Event Action Node](https://github.com/Stateflows/framework/wiki/activity-accept-event-action-node), [Final Node](https://github.com/Stateflows/framework/wiki/activity-final-node), and [Orleans Runtime](https://github.com/Stateflows/framework/wiki/orleans-runtime).
+The time event is associated with an active Activity node, not a periodic scan of arbitrary nodes. Give the node an outgoing flow when the Activity should continue after the timeout. The runtime hosting the behavior is responsible for delivering scheduled time events; Orleans uses reminders for persisted schedules.
+
+During an Orleans [Activity stream](https://github.com/Stateflows/framework/wiki/activity-streaming#quiescence-timers-and-lifetime), the live session can deliver a due time event before the next checkpoint. Time-event firings remain transactional sources; downstream consumers that mix their output with streamed input become streamed. Future timers do not keep an otherwise idle stream busy. New schedules created during a busy period are volatile until the next checkpoint/quiescence persistence, so crash recovery is limited to the persisted schedule.
+
+See [Accept Event Action Node](https://github.com/Stateflows/framework/wiki/activity-accept-event-action-node), [Final Node](https://github.com/Stateflows/framework/wiki/activity-final-node), and [Orleans Runtime](https://github.com/Stateflows/framework/wiki/orleans-runtime).

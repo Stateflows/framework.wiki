@@ -79,8 +79,37 @@ Stateflows time events use Orleans reminders; behavior state does not need to be
 
 An execution rejected by admission limits, or arriving while the silo is stopping, returns `EventStatus.Overloaded`. It is not executed, committed, or recorded as received, so a caller may retry. Reminder-driven work treats overload as retryable. On graceful shutdown, waiting executions are rejected and already-running executions are allowed to finish and commit, bounded by the host's shutdown timeout. Abrupt process termination cannot drain in-flight work.
 
+## Activity streaming
+
+Orleans Activities support ordinary run-to-completion events and nonblocking streamed token admission on the **same activation-owned network**. `IActivityBehavior.StreamInputAsync` sends `TokensInput` with the `Stream` header; `Accepted` acknowledges volatile admission rather than execution completion or durability. Other behavior types and the Legacy runtime do not support this mode.
+
+Regular Activity transactions remain in inbox order and do not overlap. Stream admission can interleave with an executing regular event, and streamed work can keep running after that regular call returns. Token provenance governs transaction handoff and publication ownership; this is selective interleaving, not unrestricted actor guarantees for every branch.
+
+During a busy stream, values and marking remain live and are persisted together at natural quiescence or a checkpoint, not after every input. Regular receipt/publication metadata can commit separately without making the entire network durable. Due time events can be delivered through the live session; new timer schedules remain volatile until checkpointed.
+
+Configure the two streaming limits through runtime options:
+
+```csharp
+silo.AddStateflowsRuntime(options =>
+{
+    options.MaxQueuedActivityStreamEvents = 128;
+    options.ActivityStreamBarrierTimeout = TimeSpan.FromSeconds(30);
+});
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `MaxQueuedActivityStreamEvents` | `128` | Maximum queued plus running token batches per Activity activation; must be greater than zero |
+| `ActivityStreamBarrierTimeout` | `Timeout.InfiniteTimeSpan` | Maximum wait for a checkpoint firing-boundary barrier; nonnegative or infinite |
+
+Admission/resource leases remain held until work finishes or is discarded. The batch count does not cap token payload sizes or retained marking. Use durable grain storage for recovery; a live stream is not a durable queue, even when its admission succeeds.
+
+Send `ActivityCheckpoint`, use `activity.CheckpointAsync()`, or attach the `Checkpoint` header to a regular call to persist a firing-boundary snapshot. Recovery resumes recorded ready firings and structural continuations rather than restoring .NET task stacks.
+
+See [Activity Streaming](https://github.com/Stateflows/framework/wiki/activity-streaming) for the full concurrency, value, failure, and cancellation contract, and [Activity Checkpoints](https://github.com/Stateflows/framework/wiki/activity-checkpoints) for barrier ordering and recovery.
+
 ## Observability
 
 `Stateflows.Extensions.OpenTelemetry` integrates the runtime with OpenTelemetry. It exports per-resource behavior execution counts, durations, running and waiting gauges, as well as the `Stateflows.Orleans` meter for persistence, reminder, index, publication, discovery, and admission failures. Configure exporters through the application's OpenTelemetry setup. The `waiting` gauge counts work waiting for a local Stateflows resource permit; it is not Orleans mailbox depth, which should be monitored through Orleans' own metrics.
 
-See the [OpenTelemetry guide](https://github.com/Stateflows/framework/wiki/extension-opentelemetry) for instrumentation setup and the [runtime source](https://github.com/Stateflows/framework/tree/main/Hosting/Stateflows.Hosting.Orleans) for Orleans-specific implementation details.
+See the [OpenTelemetry guide](https://github.com/Stateflows/framework/wiki/extension-opentelemetry) for instrumentation setup and the [runtime source](https://github.com/Stateflows/framework/tree/main/Runtimes/Stateflows.Runtimes.Orleans) for Orleans-specific implementation details.
